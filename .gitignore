@@ -1,0 +1,18 @@
+# never commit data, derived data, results, manuscripts or numbers (PhysioNet data use agreement)
+data/
+results/
+figures/
+logs/
+emos_paper/node_modules/
+emos_paper/checklists/
+emos_paper/numbers.json
+*.parquet
+*.npz
+*.npy
+*.csv
+*.xlsx
+*.docx
+*.pdf
+*.png
+*.tif
+__pycache__/

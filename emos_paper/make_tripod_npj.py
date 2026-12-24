@@ -1,0 +1,268 @@
+"""
+TRIPOD+AI checklist and TRIPOD+AI for Abstracts checklist (Collins et al., BMJ 2024;385:e078378) for the npj Digital
+Medicine version of the EMOS manuscript. Every item is filled (the template came from an earlier project, so no old
+text may remain). Page numbers are looked up in the LibreOffice rendering of emos_kidney_forecasting_npj.docx and must
+be rechecked after the final Word layout.
+Run after: NODE_PATH=./node_modules VARIANT=npj node build_manuscript.js
+Output: checklists/TRIPODAI_checklist_npj.docx, checklists/TRIPODAI_abstracts_checklist_npj.docx
+"""
+import copy
+import re
+import subprocess
+import tempfile
+from pathlib import Path
+
+import docx
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Pt, Twips
+
+HERE = Path(__file__).resolve().parent
+SRC = HERE / "checklists" / "TRIPODAI_template.docx"
+MS = HERE / "emos_kidney_forecasting_npj.docx"
+OUT1 = HERE / "checklists" / "TRIPODAI_checklist_npj.docx"
+OUT2 = HERE / "checklists" / "TRIPODAI_abstracts_checklist_npj.docx"
+
+# ---- page lookup -----------------------------------------------------------------------------------------------
+tmp = Path(tempfile.mkdtemp())
+subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(tmp), str(MS)], check=True,
+               capture_output=True)
+PDF = tmp / MS.with_suffix(".pdf").name
+npages = int(re.search(r"Pages:\s+(\d+)", subprocess.run(["pdfinfo", str(PDF)], capture_output=True,
+                                                          text=True).stdout).group(1))
+norm = lambda t: re.sub(r"-\s+", "-", re.sub(r"\s+", " ", t.replace("\xa0", " ").replace("\u2009", " "))).strip()
+PAGES = [norm(subprocess.run(["pdftotext", "-f", str(i), "-l", str(i), str(PDF), "-"], capture_output=True,
+                             text=True).stdout) for i in range(1, npages + 1)]
+
+
+MISSING = []
+
+
+def pg(snippet):
+    s = norm(snippet)
+    hits = [i + 1 for i, t in enumerate(PAGES) if s in t]
+    if not hits:
+        MISSING.append(snippet)
+        return 0
+    return hits[0]
+
+
+def P(*snips):
+    ps = sorted({pg(s) for s in snips})
+    return ("pp. " if len(ps) > 1 else "p. ") + ", ".join(map(str, ps))
+
+
+# ---- items -------------------------------------------------------------------------------------------------------
+S = {
+    "1": f"{P('Weather-forecasting post-processing calibrates')} (Title: forecasts of kidney function, 124 hospitals, "
+         "retrospective cohort study). The target population (critically ill adults with persisting AKI) and the "
+         "development and external evaluation design are given in the Abstract.",
+    "2": f"{P('Clinical prediction models usually reduce prognosis')} (Abstract); see the TRIPOD+AI for Abstracts "
+         "checklist",
+    "3a": f"{P('affects more than half of critically ill adults', 'Most prognostic models for AKI reduce')} "
+          "(Introduction, paragraphs 1–3: prognostic context, limitations of single-endpoint models, rationale for "
+          "post-processing foundation-model forecasts)",
+    "3b": f"{P('Whether kidney function recovers in the first days', 'act at their own threshold')} (Introduction, "
+          "paragraph 1: critically ill adults with persisting AKI, decisions on fluids, drugs, KRT and nephrology "
+          "follow-up; Discussion: intended users are intensivists and nephrologists). The study is a methodological "
+          "evaluation; the place in the care pathway is not specified further.",
+    "3c": f"Not described in the Introduction. Performance by sex, age group and ethnicity is reported "
+          f"({P('Results were consistent across sex, age group and ethnicity')}; Supplementary Figure S3, Tables S6–S7) "
+          f"and its limits are discussed ({P('the subgroup analyses were descriptive')}).",
+    "4": f"{P('We therefore asked two questions')} (Introduction, last paragraph: evaluation of post-processing, "
+         "transfer and a forecast route against direct classification)",
+    "5a": f"{P('We used MIMIC-IV version 3.1', 'MIMIC-IV patients admitted before 2017 formed the development set')} "
+          "(Methods: Data sources; development and temporal test data from MIMIC-IV, external evaluation data from "
+          "eICU-CRD; routinely collected ICU data)",
+    "5b": f"{P('MIMIC-IV patients admitted before 2017 formed the development set', '208 US hospitals, 2014–2015')} "
+          "(MIMIC-IV development: anchor year groups before 2017; test: 2017 or later; eICU: 2014–2015). Follow-up "
+          "ended 120 hours after the landmark (Part 1) or at day 7 (Part 2).",
+    "6a": f"{P('one academic centre, Boston', 'Applied unchanged to')} (Methods: one academic centre in Boston, USA "
+          "[MIMIC-IV]; eICU-CRD from US hospitals, 123 of which contributed patients; intensive care units)",
+    "6b": f"{P('were included at their first ICU stay with AKI', 'Patients were eligible if they were alive')} "
+          "(Methods: inclusion and exclusion criteria, landmark eligibility)",
+    "6c": f"{P('using diuretic dose, vasopressor and inotrope infusion', 'Death and KRT counted as non-recovery')} "
+          "(treatments before the landmark used as covariates or predictors; KRT after the landmark part of the "
+          "outcome; treatments after the landmark not modelled)",
+    "7": f"{P('both harmonised with reprodICU', 'Forecasts were verified only against observed values')} "
+         "(harmonisation with reprodICU; verification on observed values only); Supplementary Code S1 (plausibility "
+         "filters, identical processing for all patients). Quality checks by sociodemographic group were not done.",
+    "8a": f"{P('Part 1 targeted every observed hourly urine output', 'recovery was defined as alive at day 7')} "
+          "(Methods: Forecast targets; time horizons 1–120 hours and day 7; KDIGO-based thresholds; rationale in "
+          "the Introduction)",
+    "8b": "Not applicable: outcomes were derived algorithmically from recorded laboratory values, urine output, "
+          "death and KRT; no subjective assessment.",
+    "8c": "Not applicable: algorithmic outcome assessment (no assessors to blind).",
+    "9a": f"{P('linear regression on the predictors of the companion study', 'full tabular feature set (49 features')} "
+          "(Methods: predictors taken from the companion study's models; all routinely recorded variables for "
+          "TabPFN; t0-alpha uses the hourly time series)",
+    "9b": f"{P('full tabular feature set (49 features', 'forecast hourly urine output and creatinine jointly from the 72-hour context')} "
+          "(predictors and time of measurement: up to the 48-hour landmark); Supplementary Code S1 and S5 (exact "
+          "definitions)",
+    "9c": "Not applicable (objective measurements)",
+    "10": f"{P('No formal sample size calculation was performed')} (Methods: Missing data, sample size and reporting; "
+          "all eligible patients; number of verification pairs and development patients)",
+    "11": f"{P('Forecasts were verified only against observed values')} (Methods: Missing data, sample size and "
+          "reporting: no imputation of outcomes, excluded verification pairs, native handling by TabPFN and t0-alpha, "
+          "median imputation in regression models, patients without assessable day-7 endpoint)",
+    "12a": f"{P('MIMIC-IV patients admitted before 2017 formed the development set', 'For transfer, EMOS was refitted on all MIMIC-IV patients', 'development-set forecasts of the regression models were out-of-fold')} "
+           "(temporal split; external validation; out-of-fold development forecasts; small-site experiment)",
+    "12b": f"{P('Creatinine was modelled as log-normal', 'where r is the logarithm of the day-7 creatinine')} "
+           "(log and square-root transformations; standardisation in regression models: Supplementary Code S5)",
+    "12c": f"{P('EMOS fits a parametric predictive distribution', 'A multi-model EMOS fitted the location')} "
+           "(Methods Part 1 and Part 2: EMOS by minimum CRPS, members, TabPFN version 2.5 with default settings and "
+           "no hyperparameter tuning, 5-fold cross-validation for out-of-fold forecasts)",
+    "12d": f"{P('per-hospital relative changes in the quantile score were tested', 'To mimic a small hospital')} "
+           "(heterogeneity across eICU hospitals quantified per hospital; small-site refitting)",
+    "12e": f"{P('Forecast distributions were scored with proper scores', 'Clinical usefulness was assessed by decision-curve analysis')} "
+           "(quantile score, CRPS, interval coverage, quantile calibration, AUROC, Brier score, calibration intercept "
+           "and slope, decile calibration plots, decision curves and relative economic value, with rationale)",
+    "12f": f"{P('To mimic a small hospital')} (model updating: two locally refitted intercepts or local-only EMOS)",
+    "12g": f"{P('The complete analysis code, from cohort construction')} (Code availability); EMOS formulas in the "
+           "Methods; fitted coefficients in Supplementary Table S2",
+    "13": "Not applicable: no class imbalance methods were used.",
+    "14": f"No fairness-specific methods were applied. Calibration and discrimination were described by sex, age group and "
+          f"ethnicity ({P('Performance was described by sex, age group')}); the forecast route remained calibrated by "
+          f"sex, unlike the logistic reference ({P('The logistic reference, which does not include sex')}).",
+    "15": f"{P('the probability of recovery was decomposed', 'The net benefit at a threshold probability')} (output: "
+          "predictive distributions and probabilities of recovery; no fixed classification threshold; decision "
+          "curves across threshold probabilities)",
+    "16": f"{P('(MIMIC-IV only) and otherwise the lowest value', '(ICU and ward values in MIMIC-IV; ICU values in eICU)', 'had a lower creatinine ratio at the landmark')} "
+          "(differences in baseline definition, creatinine sources, setting and case mix); Table 1",
+    "17": f"{P('the original projects were approved by the institutional review boards')} (Methods: approval of the "
+          "original projects, waiver of informed consent, credentialed access)",
+    "18a": f"{P('Funding sources and acknowledgements to be completed')} (Acknowledgements) [to be completed by the "
+           "authors]",
+    "18b": f"{P('The authors declare no competing interests')} (Competing interests) [to be confirmed by the authors]",
+    "18c": f"{P('No study protocol was prepared')} (no protocol)",
+    "18d": f"{P('the study was not registered')} (not registered)",
+    "18e": f"{P('are available from PhysioNet to credentialed users')} (Data availability)",
+    "18f": f"{P('The complete analysis code, from cohort construction')} (Code availability; Supplementary Code S1–S6)",
+    "19": f"{P('patients and the public were not involved')} (no patient or public involvement)",
+    "20a": f"{P('still had AKI in the ICU at the landmark')} (Results: Study population; numbers with and without "
+           "recovery); Figure 1",
+    "20b": f"{P('Characteristics of the study cohorts at the 48-hour landmark')} (Table 1, separately for MIMIC-IV "
+           "development, MIMIC-IV test and eICU; key dates in the Methods)",
+    "20c": f"{P('Characteristics of the study cohorts at the 48-hour landmark')} (Table 1: development and both "
+           "evaluation cohorts side by side); Supplementary Figure S1",
+    "21": f"{P('For the cr7 endpoint (')} (Results); Tables 2–4 and their footnotes (numbers of patients, "
+          "observations and recovered patients per analysis)",
+    "22": "Supplementary Table S2 (fitted EMOS coefficients); Supplementary Code S3–S5 (complete code to refit all "
+          "models). TabPFN and t0-alpha are publicly released models used without modification.",
+    "23a": f"Tables 2–4; Figures 2–6; Supplementary Tables S1, S3–S5 (all with 95% CIs); subgroups by sex, age group and "
+           f"ethnicity: {P('Results were consistent across sex, age group and ethnicity')} (Results), Supplementary "
+           f"Figure S3 and Supplementary Tables S6–S7 (AUROC with 95% CI, calibration, coverage).",
+    "23b": f"{P('Across hospitals with at least 20 patients', 'eICU hospitals with at least 30 patients')} (per-hospital "
+           "results in eICU); Figure 3",
+    "24": f"{P('Local refitting did not improve on the transferred model')} (Results); Table 3; Figure 3",
+    "25": f"{P('In this two-database study of')} (Discussion); fairness: consistent calibration across sex, age and "
+          f"ethnicity ({P('consistent calibration across sex, age and ethnicity')}).",
+    "26": f"{P('This study has limitations.')} (Discussion: limitations)",
+    "27a": f"Partly: {P('Forecasts were verified only against observed values')} (handling of missing inputs during "
+           "development). Handling of poor-quality or unavailable inputs at implementation is not described.",
+    "27b": f"Partly: {P('act at their own threshold')} (users act at their own threshold). The level of user "
+           "interaction and expertise required for implementation is not specified (methodological study).",
+    "27c": f"{P('Future work should test the approach')} (Discussion, last paragraph)",
+}
+
+
+def set_cell(cell, text):
+    p0 = cell.paragraphs[0]
+    for p in cell.paragraphs[1:]:
+        p._p.getparent().remove(p._p)
+    rpr = p0.runs[0]._r.find(qn("w:rPr")) if p0.runs else None
+    for r in list(p0.runs):
+        r._r.getparent().remove(r._r)
+    run = p0.add_run(text)
+    if rpr is not None:
+        run._r.insert(0, copy.deepcopy(rpr))
+    run.font.highlight_color = None
+    for e in cell._tc.iter(qn("w:shd")):
+        if (e.get(qn("w:fill")) or "").upper() in ("FFFF00", "FFFF99", "FFF2CC"):
+            e.set(qn("w:fill"), "auto")
+
+
+d = docx.Document(SRC)
+t = d.tables[0]
+done = set()
+items = [row.cells[1].text.strip() for row in t.rows if re.fullmatch(r"\d+[a-g]?", row.cells[1].text.strip())]
+for row in t.rows:
+    it = row.cells[1].text.strip()
+    if it in S:
+        set_cell(row.cells[4], S[it]); done.add(it)
+assert not MISSING, MISSING
+assert done == set(S) == set(items), (set(items) - set(S), set(S) - set(items))
+d.paragraphs[0].insert_paragraph_before(
+    "TRIPOD+AI checklist — Weather-forecasting post-processing calibrates foundation-model forecasts of kidney "
+    "function across 124 hospitals: a retrospective cohort study. Page numbers refer to the submitted manuscript.")
+d.save(OUT1)
+
+# ---- TRIPOD+AI for Abstracts ---------------------------------------------------------------------------------------
+abs_words = None
+md = docx.Document(MS)
+paras = [p.text for p in md.paragraphs]
+abs_words = len(paras[paras.index("Abstract") + 1].split())
+ABS = [
+    ("Title", "1", "Identify the study as developing or evaluating the performance of a multivariable prediction "
+     "model, the target population, and the outcome to be predicted",
+     "Forecasts of kidney function and the setting (124 hospitals) are named; the target population (critically ill "
+     "adults with persisting AKI) is given in the abstract"),
+    ("Background", "2", "Provide a brief explanation of the healthcare context and rationale for developing or "
+     "evaluating the performance of all models",
+     "Yes (single-risk prognosis; foundation models used zero-shot without checking calibration)"),
+    ("Objectives", "3", "Specify the study objectives, including whether the study describes model development, "
+     "evaluation, or both", "Yes (application and evaluation of EMOS post-processing; development and external "
+     "evaluation)"),
+    ("Methods", "4", "Describe the sources of data", "Yes (MIMIC-IV and 123 eICU hospitals)"),
+    ("Methods", "5", "Describe the eligibility criteria and setting where the data were collected",
+     "Setting and population given (critically ill adults with persisting AKI); detailed eligibility criteria in the "
+     "main text only (150-word limit)"),
+    ("Methods", "6", "Specify the outcome to be predicted by the model, including time horizon of predictions in case "
+     "of prognostic models", "Yes (hourly urine output and creatinine; recovery at day 7)"),
+    ("Methods", "7", "Specify the type of model, a summary of the model-building steps, and the method for internal "
+     "validation", "Model type given (foundation-model forecasts post-processed by EMOS; directly trained classifier); "
+     "temporal split and out-of-fold fitting in the main text only"),
+    ("Methods", "8", "Specify the measures used to assess model performance (eg, discrimination, calibration, clinical "
+     "utility)", "Yes (interval coverage, AUROC, net benefit)"),
+    ("Results", "9", "Report the number of participants and outcome events",
+     "Number of participants given (12,297); numbers of events in the main text only"),
+    ("Results", "10", "Summarise the predictors in the final model",
+     "Not reported in the abstract (word limit); see Methods"),
+    ("Results", "11", "Report model performance estimates (with confidence intervals)",
+     "Estimates given (coverage, AUROC); confidence intervals in the main text only (word limit)"),
+    ("Discussion", "12", "Give an overall interpretation of the main results",
+     "Yes (calibrated, transferable post-processing; one forecast for several recovery thresholds)"),
+    ("Registration", "13", "Give the registration number and name of the registry or repository",
+     "Not applicable: study not registered (stated in the Methods)"),
+]
+a = docx.Document()
+sec = a.sections[0]
+sec.page_width, sec.page_height = Twips(12240), Twips(15840)
+for side in ("left_margin", "right_margin", "top_margin", "bottom_margin"):
+    setattr(sec, side, Twips(1000))
+st = a.styles["Normal"]
+st.font.name, st.font.size = "Arial", Pt(9)
+r = a.add_paragraph().add_run("TRIPOD+AI for Abstracts checklist")
+r.bold, r.font.size = True, Pt(13)
+a.add_paragraph("From: Collins GS, Moons KGM, Dhiman P, et al. BMJ 2024;385:e078378 (table 3). "
+                f"doi:10.1136/bmj-2023-078378. Abstract on page {pg('Clinical prediction models usually reduce prognosis')} "
+                f"of the manuscript ({abs_words} words; journal limit 150, unstructured).")
+tb = a.add_table(rows=1, cols=4)
+tb.style = "Table Grid"
+for c, txt in zip(tb.rows[0].cells, ["Section", "Item", "Checklist item", "Reported in abstract"]):
+    c.text = ""
+    c.paragraphs[0].add_run(txt).bold = True
+for row in ABS:
+    for c, v in zip(tb.add_row().cells, row):
+        c.text = v
+tb.autofit = False
+lay = tb._tbl.tblPr.find(qn("w:tblLayout"))
+if lay is None:
+    lay = OxmlElement("w:tblLayout")
+    tb._tbl.tblPr.append(lay)
+lay.set(qn("w:type"), "fixed")
+for row in tb.rows:
+    for c, w in zip(row.cells, [1300, 600, 4700, 3600]):
+        c.width = Twips(w)
+a.save(OUT2)
+print("saved", OUT1.name, OUT2.name, f"(manuscript PDF {npages} pages; abstract {abs_words} words)")
