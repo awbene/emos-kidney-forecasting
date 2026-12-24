@@ -275,11 +275,11 @@ if (NPJ) {
   children.push(H1("Data availability"));
   children.push(P("MIMIC-IV (version 3.1) and the eICU Collaborative Research Database are available from PhysioNet to credentialed users who complete the required training and sign the data use agreement. The authors do not share patient-level data. Aggregate results underlying the figures and tables are provided in the Supplementary Information."));
   children.push(H1("Code availability"));
-  children.push(P("The complete analysis code, from cohort construction to the manuscript numbers, is provided as Supplementary Code and will be made available at [repository link to be added]. The t0-alpha model and TabPFN were used as publicly released."));
+  children.push(P("The complete analysis code, from cohort construction to the manuscript numbers, is provided as Supplementary Code and is available at https://github.com/awbene/emos-kidney-forecasting [currently private; to be made public and archived on Zenodo before publication]. The t0-alpha model and TabPFN were used as publicly released."));
 } else {
 children.push(H1("Declarations"));
 children.push(P("Ethics approval and consent: Secondary analysis of de-identified public databases (MIMIC-IV, eICU-CRD) under PhysioNet credentialed access; no additional ethics approval or consent was required. [Confirm local requirements.]"));
-children.push(P("Data availability: MIMIC-IV and eICU-CRD are available from PhysioNet to credentialed users. No patient-level data are shared by the authors. Code: see supplement; repository link [to be added]."));
+children.push(P("Data availability: MIMIC-IV and eICU-CRD are available from PhysioNet to credentialed users. No patient-level data are shared by the authors. Code: see supplement and https://github.com/awbene/emos-kidney-forecasting [to be made public before publication]."));
 children.push(P("Funding: [to be completed]. Competing interests: [to be completed]. Author contributions: [to be completed]. Use of AI tools: analysis code and the first draft were prepared with assistance from an AI coding assistant (Claude, Anthropic) and were checked by the authors [adapt to journal policy]."));
 }
 
