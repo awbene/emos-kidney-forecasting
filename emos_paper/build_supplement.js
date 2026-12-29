@@ -11,7 +11,8 @@ const HERE = __dirname, ROOT = path.join(HERE, ".."), FIG = path.join(ROOT, "fig
 const N = JSON.parse(fs.readFileSync(path.join(HERE, "numbers.json"), "utf8"));
 const FONT = "Arial";
 const NPJ = process.env.VARIANT === "npj";
-const TITLE = NPJ ? "Weather-style post-processing of zero-shot forecasts of kidney function after acute kidney injury: a retrospective multicentre cohort study"
+const BMC = process.env.VARIANT === "bmc";
+const TITLE = (NPJ || BMC) ? "Weather-style post-processing of zero-shot forecasts of kidney function after acute kidney injury: a retrospective multicentre cohort study"
   : "Weather-Style Post-Processing of Kidney Function Forecasts after Acute Kidney Injury: A Retrospective Multicenter Cohort Study";
 const f = (x, d = 3) => (x === null || x === undefined ? "NA" : Number(x).toFixed(d));
 const pct = (x, d = 1) => (100 * x).toFixed(d) + "%";
@@ -53,7 +54,7 @@ function code(file) {
 const today = new Date().toISOString().slice(0, 10);
 const ch = [];
 ch.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 160 },
-  children: [new TextRun({ text: "Supplementary File: Statistical Analysis Code", bold: true, size: 32, font: FONT })] }));
+  children: [new TextRun({ text: BMC ? "Additional file 1: Supplementary figures, tables and statistical analysis code" : "Supplementary File: Statistical Analysis Code", bold: true, size: 32, font: FONT })] }));
 ch.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 360 },
   children: [new TextRun({ text: `${TITLE} — ${today}`, italics: true, size: 22, font: FONT })] }));
 ch.push(H1("Contents"));
@@ -257,4 +258,4 @@ const doc = new Document({
     footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 20 })] })] }) },
     children: ch }],
 });
-Packer.toBuffer(doc).then((b) => { fs.writeFileSync(path.join(HERE, NPJ ? "emos_kidney_forecasting_npj_supplement.docx" : "emos_kidney_forecasting_supplement.docx"), b); console.log("written supplement"); });
+Packer.toBuffer(doc).then((b) => { fs.writeFileSync(path.join(HERE, NPJ ? "emos_kidney_forecasting_npj_supplement.docx" : BMC ? "emos_kidney_forecasting_bmc_additional_file1.docx" : "emos_kidney_forecasting_supplement.docx"), b); console.log("written supplement"); });

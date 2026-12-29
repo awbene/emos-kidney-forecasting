@@ -7,6 +7,7 @@ Run after: NODE_PATH=./node_modules VARIANT=npj node build_manuscript.js
 Output: checklists/TRIPODAI_checklist_npj.docx, checklists/TRIPODAI_abstracts_checklist_npj.docx
 """
 import copy
+import os
 import re
 import subprocess
 import tempfile
@@ -19,9 +20,11 @@ from docx.shared import Pt, Twips
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "checklists" / "TRIPODAI_template.docx"
-MS = HERE / "emos_kidney_forecasting_npj.docx"
-OUT1 = HERE / "checklists" / "TRIPODAI_checklist_npj.docx"
-OUT2 = HERE / "checklists" / "TRIPODAI_abstracts_checklist_npj.docx"
+VAR = os.environ.get("VARIANT", "npj")          # npj or bmc (BMC Medical Research Methodology)
+BMC = VAR == "bmc"
+MS = HERE / f"emos_kidney_forecasting_{VAR}.docx"
+OUT1 = HERE / "checklists" / f"TRIPODAI_checklist_{VAR}.docx"
+OUT2 = HERE / "checklists" / f"TRIPODAI_abstracts_checklist_{VAR}.docx"
 
 # ---- page lookup -----------------------------------------------------------------------------------------------
 tmp = Path(tempfile.mkdtemp())
@@ -31,8 +34,9 @@ PDF = tmp / MS.with_suffix(".pdf").name
 npages = int(re.search(r"Pages:\s+(\d+)", subprocess.run(["pdfinfo", str(PDF)], capture_output=True,
                                                           text=True).stdout).group(1))
 norm = lambda t: re.sub(r"-\s+", "-", re.sub(r"\s+", " ", t.replace("\xa0", " ").replace("\u2009", " "))).strip()
-PAGES = [norm(subprocess.run(["pdftotext", "-f", str(i), "-l", str(i), str(PDF), "-"], capture_output=True,
-                             text=True).stdout) for i in range(1, npages + 1)]
+unnum = lambda t: re.sub(r"(?m)^\s*\d+\s*$", "", t)   # drop line numbers (BMC layout)
+PAGES = [norm(unnum(subprocess.run(["pdftotext", "-f", str(i), "-l", str(i), str(PDF), "-"], capture_output=True,
+                             text=True).stdout)) for i in range(1, npages + 1)]
 
 
 MISSING = []
@@ -57,7 +61,7 @@ S = {
     "1": f"{P('Weather-style post-processing of zero-shot forecasts')} (Title: post-processing of forecasts of kidney function, "
          "retrospective cohort study). The target population (critically ill adults with persisting AKI) and the "
          "development and external evaluation design are given in the Abstract.",
-    "2": f"{P('Weather forecasting turns raw model output into calibrated')} (Abstract); see the TRIPOD+AI for Abstracts "
+    "2": f"{P('Prognosis after acute kidney injury (AKI) is usually reduced' if BMC else 'Weather forecasting turns raw model output into calibrated')} (Abstract); see the TRIPOD+AI for Abstracts "
          "checklist",
     "3a": f"{P('affects more than half of critically ill adults', 'Most prognostic models for AKI reduce')} "
           "(Introduction, paragraphs 1–3: prognostic context, limitations of single-endpoint models, rationale for "
@@ -132,11 +136,11 @@ S = {
     "17": f"{P('the original projects were approved by the institutional review boards')} (Methods: approval of the "
           "original projects, waiver of informed consent, credentialed access)",
     "18a": f"{P('This work received no funding')} (Acknowledgements: none; no funding)",
-    "18b": f"{P('The authors declare no competing interests')} (Competing interests) [to be confirmed by the authors]",
+    "18b": f"{P('competing interests [to be confirmed by all authors]')} (Competing interests) [to be confirmed by the authors]",
     "18c": f"{P('No study protocol was written and the study was not registered')} (no protocol)",
     "18d": f"{P('the study was not registered')} (not registered)",
-    "18e": f"{P('are available from PhysioNet to credentialed users')} (Data availability)",
-    "18f": f"{P('The complete analysis code, from cohort construction')} (Code availability; Supplementary Code S1–S6)",
+    "18e": f"{P('to credentialed users who complete the required training')} (Data availability)",
+    "18f": f"{P('The complete analysis code, from cohort construction')} (Code availability; Supplementary Code S1–S7)",
     "19": f"{P('Patients and the public were not involved')} (no patient or public involvement)",
     "20a": f"{P('still had AKI in the ICU at the landmark')} (Results: Study population; numbers with and without "
            "recovery); Figure 1",
@@ -162,6 +166,14 @@ S = {
            "interaction and expertise required for implementation is not specified (methodological study).",
     "27c": f"{P('Future work should test these findings')} (Discussion, last paragraph)",
 }
+
+if BMC:   # BMC section names and Additional file 1 instead of the npj headings
+    for k, v in S.items():
+        v = v.replace("(Introduction", "(Background").replace("in the Introduction", "in the Background")
+        v = v.replace("Introduction, paragraph", "Background, paragraph").replace("Supplementary ", "Additional file 1: ")
+        v = v.replace("(Code availability", "(Availability of data and materials").replace("(Data availability)", "(Availability of data and materials)")
+        v = v.replace("(Acknowledgements: none; no funding)", "(Declarations: Funding; Acknowledgements)")
+        S[k] = v
 
 
 def set_cell(cell, text):
@@ -199,7 +211,7 @@ d.save(OUT1)
 abs_words = None
 md = docx.Document(MS)
 paras = [p.text for p in md.paragraphs]
-abs_words = len(paras[paras.index("Abstract") + 1].split())
+abs_words = sum(len(paras[paras.index("Abstract") + i].split()) for i in range(1, 5 if BMC else 2))
 ABS = [
     ("Title", "1", "Identify the study as developing or evaluating the performance of a multivariable prediction "
      "model, the target population, and the outcome to be predicted",
@@ -233,6 +245,14 @@ ABS = [
     ("Registration", "13", "Give the registration number and name of the registry or repository",
      "Not applicable: study not registered (stated in the Methods)"),
 ]
+if BMC:
+    ABSB = {"5": "Yes (adults with AKI persisting 48 hours after onset in the ICU; MIMIC-IV and 123 eICU hospitals); "
+                "detailed exclusion criteria in the main text",
+           "7": "Yes (zero-shot foundation-model forecasts post-processed by EMOS, simple regression benchmarks, direct "
+                "classifiers; temporal split in MIMIC-IV and external evaluation in eICU)",
+           "8": "Yes (quantile score, interval coverage, AUROC)",
+           "11": "Estimates given (quantile score difference, coverage, AUROC); confidence intervals in the main text"}
+    ABS = [(a1, a2, a3, ABSB.get(a2, a4)) for a1, a2, a3, a4 in ABS]
 a = docx.Document()
 sec = a.sections[0]
 sec.page_width, sec.page_height = Twips(12240), Twips(15840)
@@ -243,8 +263,8 @@ st.font.name, st.font.size = "Arial", Pt(9)
 r = a.add_paragraph().add_run("TRIPOD+AI for Abstracts checklist")
 r.bold, r.font.size = True, Pt(13)
 a.add_paragraph("From: Collins GS, Moons KGM, Dhiman P, et al. BMJ 2024;385:e078378 (table 3). "
-                f"doi:10.1136/bmj-2023-078378. Abstract on page {pg('Weather forecasting turns raw model output into calibrated')} "
-                f"of the manuscript ({abs_words} words; journal limit 150, unstructured).")
+                f"doi:10.1136/bmj-2023-078378. Abstract on page {pg('Prognosis after acute kidney injury (AKI) is usually reduced' if BMC else 'Weather forecasting turns raw model output into calibrated')} "
+                f"of the manuscript ({abs_words} words; " + ("journal limit 350, structured: Background, Methods, Results, Conclusions)." if BMC else "journal limit 150, unstructured)."))
 tb = a.add_table(rows=1, cols=4)
 tb.style = "Table Grid"
 for c, txt in zip(tb.rows[0].cells, ["Section", "Item", "Checklist item", "Reported in abstract"]):

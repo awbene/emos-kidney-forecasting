@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const {
   Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, PageNumber, Footer, Table, TableRow,
-  TableCell, WidthType, ShadingType, BorderStyle, ImageRun, LevelFormat, PageBreak,
+  TableCell, WidthType, ShadingType, BorderStyle, ImageRun, LevelFormat, PageBreak, LineNumberRestartFormat,
 } = require("docx");
 
 const HERE = __dirname;
@@ -86,15 +86,24 @@ const T1 = (row, col) => get(N.table1, { Characteristic: row })[col].replace(/\(
 
 // ------------------------------------------------------------------ docx helpers ----------------------------------
 const FONT = "Arial";
-const NPJ = process.env.VARIANT === "npj";   // npj Digital Medicine format: unstructured abstract, Methods after Discussion
+const NPJ = process.env.VARIANT === "npj";
+const BMC = process.env.VARIANT === "bmc";   // BMC Medical Research Methodology: structured abstract, Background, Conclusions, Declarations, [n] citations   // npj Digital Medicine format: unstructured abstract, Methods after Discussion
 // text with inline markers: [[c:key1,key2]] superscript citation, ^x^ superscript, _x_ italic, **x** bold
+function bmcText(t) {
+  return t.replace(/Supplementary (Figures?|Tables?) S/g, "Additional file 1: $1 S")
+    .replace(/Supplementary Code/g, "Additional file 1 (code)")
+    .replace(/Supplementary Information/g, "Additional file 1")
+    .replace(/([.,;:)])\[\[c:([^\]]+)\]\]/g, (m, punct, keys) => (punct === ")" ? `) [[c:${keys}]]` : ` [[c:${keys}]]${punct}`));
+}
 function runs(text, base = {}) {
+  if (BMC) text = bmcText(text);
   const out = [];
   const re = /\[\[c:([^\]]+)\]\]|\^([^^]+)\^|\*\*([^*]+)\*\*|_([^_]+)_/g;
   let last = 0, m;
   while ((m = re.exec(text)) !== null) {
     if (m.index > last) out.push(new TextRun({ text: text.slice(last, m.index), font: FONT, ...base }));
-    if (m[1]) out.push(new TextRun({ text: cite(m[1].split(",").map((s) => s.trim())), superScript: true, font: FONT, ...base }));
+    if (m[1] && BMC) out.push(new TextRun({ text: "[" + cite(m[1].split(",").map((s) => s.trim())).replace(/,/g, ", ") + "]", font: FONT, ...base }));
+    else if (m[1]) out.push(new TextRun({ text: cite(m[1].split(",").map((s) => s.trim())), superScript: true, font: FONT, ...base }));
     else if (m[2]) out.push(new TextRun({ text: m[2], superScript: true, font: FONT, ...base }));
     else if (m[3]) out.push(new TextRun({ text: m[3], bold: true, font: FONT, ...base }));
     else if (m[4]) out.push(new TextRun({ text: m[4], italics: true, font: FONT, ...base }));
@@ -107,8 +116,8 @@ const WORDS = { main: 0 };
 let counting = false;
 function P(text, opts = {}) {
   if (counting) WORDS.main += text.replace(/\[\[c:[^\]]+\]\]/g, "").split(/\s+/).filter(Boolean).length;
-  return new Paragraph({ children: runs(text, opts.run || {}), spacing: { after: 160, line: 360 },
-    alignment: opts.align || AlignmentType.JUSTIFIED, ...(opts.para || {}) });
+  return new Paragraph({ children: runs(text, opts.run || {}), spacing: { after: 160, line: BMC ? 480 : 360 },
+    alignment: opts.align || (BMC ? AlignmentType.LEFT : AlignmentType.JUSTIFIED), ...(opts.para || {}) });
 }
 const H1 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: t, font: FONT })],
   spacing: { before: 360, after: 160 } });
@@ -197,7 +206,7 @@ const SMs = (t, n) => SM(t, n, "SHIFT");
 const nb3 = (o, pt = "0.3") => o.nb[pt];
 
 // ------------------------------------------------------------------ content ---------------------------------------
-const TITLE = NPJ ? "Weather-style post-processing of zero-shot forecasts of kidney function after acute kidney injury: a retrospective multicentre cohort study"
+const TITLE = (NPJ || BMC) ? "Weather-style post-processing of zero-shot forecasts of kidney function after acute kidney injury: a retrospective multicentre cohort study"
   : "Weather-Style Post-Processing of Kidney Function Forecasts after Acute Kidney Injury: A Retrospective Multicenter Cohort Study";
 const children = [];
 children.push(new Paragraph({ children: [new TextRun({ text: TITLE, bold: true, size: 32, font: FONT })],
@@ -205,7 +214,7 @@ children.push(new Paragraph({ children: [new TextRun({ text: TITLE, bold: true, 
 children.push(P("Benedikt Marahrens^1,2^, Noa Zeiß^1,2^, Oliver Ritter^1,2^, Daniel Patschan^1,2^, Stefan Erfurt^1,2^", { align: AlignmentType.CENTER }));
 children.push(P("^1^ University Hospital Brandenburg an der Havel, Internal Medicine 1, Brandenburg an der Havel, Germany; ^2^ Brandenburg Medical School Theodor Fontane, Neuruppin, Germany", { align: AlignmentType.CENTER, run: { size: 20 } }));
 children.push(P("Corresponding author: Benedikt Marahrens, University Hospital Brandenburg an der Havel, Internal Medicine 1, Hochstr. 29, 14770 Brandenburg an der Havel, Germany. Telephone +49 3381 41 1521; e-mail b.marahrens@uk-brandenburg.de", { align: AlignmentType.CENTER, run: { size: 20 } }));
-if (!NPJ) children.push(P("Running title: Post-processing of kidney function forecasts", { align: AlignmentType.CENTER, run: { size: 20 } }));
+if (!NPJ && !BMC) children.push(P("Running title: Post-processing of kidney function forecasts", { align: AlignmentType.CENTER, run: { size: 20 } }));
 
 // Abstract
 children.push(H1("Abstract"));
@@ -221,7 +230,7 @@ if (NPJ) {
 
 counting = true;
 // Introduction
-children.push(H1("Introduction"));
+children.push(H1(BMC ? "Background" : "Introduction"));
 children.push(P(`Acute kidney injury (AKI) affects more than half of critically ill adults and is associated with death, prolonged dependence on kidney replacement therapy (KRT), and chronic kidney disease.[[c:hoste,kellum_rev,longterm]] Whether kidney function recovers in the first days after AKI shapes decisions on fluid and drug management, timing of KRT, and nephrology follow-up, and recovery within seven days separates transient AKI from acute kidney disease.[[c:adqi,kellum_rec]]`));
 children.push(P(`Most prognostic models for AKI reduce the clinical question to a single probability of a binary event, such as non-recovery or major adverse kidney events.[[c:haredasht,lin,neyra,orakle,wang]] This framing has practical limitations. Each threshold or definition requires a separate model, although definitions of recovery vary widely; a single probability says nothing about the expected course of urine output or creatinine; and calibration often deteriorates when models are moved to new hospitals.[[c:calster,finlayson]] Recent comparisons also show that complex learners add little discrimination over well-specified regression models.[[c:christo,wang]]`));
 children.push(P(`Weather forecasting faced similar problems and addressed them with statistical post-processing. Raw output of numerical weather models is biased and under-dispersive, so a small regression model is fitted to past forecast–observation pairs to correct location and spread. This approach, model output statistics and its ensemble extension EMOS (ensemble model output statistics), produces calibrated predictive distributions and is routine in operational forecasting; recent observations (persistence) are standard predictors and the benchmark that every forecast must beat.[[c:glahn,gneiting05,vannitsem]] Censored variants handle variables with a point mass at zero, such as precipitation.[[c:thorarins,scheuerer]] Epidemic forecasting has adopted proper scoring rules and interval-based evaluation from this field.[[c:gneiting07,bracher,cramer]]`));
@@ -248,7 +257,7 @@ children.push(P(`Clinical usefulness was assessed by decision-curve analysis.[[c
 children.push(H2("Prespecification, missing data and sample size"));
 const PK = N.pairs_kept, lost = (o) => o.cr[0] - o.cr[1] + o.uo[0] - o.uo[1], tot = (o) => o.cr[0] + o.uo[0];
 children.push(P(`No study protocol was written and the study was not registered; all analyses are exploratory. Part 1 was first run as a pilot that already evaluated the temporal test set; Part 2, the decision curves, the subgroup analyses and all analyses described as ablations or sensitivity analyses (models without the foundation model, quantile recalibration, alternative inputs and Chronos-2, KRT censoring, hospital-level CIs, additional thresholds and comparators, landmark status, timing and baseline analyses, composite endpoint, equivalence margin) were added after earlier test results were known, the last ones after an internal pre-submission review. Forecasts were verified only against observed values; unmeasured hours were not imputed. Verification pairs without a persistence value were excluded (${n0(lost(PK.mimic))} of ${n0(tot(PK.mimic))} pairs in MIMIC-IV and ${n0(lost(PK.eicu))} of ${n0(tot(PK.eicu))} in eICU). Missing predictor values were handled natively by TabPFN and the foundation models and by median imputation in the regression models. Patients whose day-7 endpoint could not be assessed were excluded from Part 2. No formal sample size calculation was performed; the EMOS models have at most eight parameters and were fitted on 272,742 urine-output and 19,116 creatinine verification pairs, and the Part 2 development set contained ${n0(4213)} patients. Patients and the public were not involved in the design or conduct of the study.`));
-  if (NPJ) {
+  if (NPJ || BMC) {
     children.push(H2("Use of artificial intelligence tools"));
     children.push(P("An AI coding assistant (Claude, Anthropic) was used to write and run analysis code and to draft the manuscript text under the authors' direction. The authors checked all code, results and references and take full responsibility for the content. [Wording to be confirmed by the authors.]"));
   }
@@ -292,7 +301,8 @@ children.push(P(`Persistence was hard to beat. In meteorology, recent observatio
 children.push(P(`The transfer results are consistent with the experience in meteorology that a small post-processor fitted on a large, heterogeneous source transfers well, and with the observation that calibration is vulnerable to dataset shift.[[c:gneiting05,calster,finlayson]] They do not show that local data are unhelpful: only ${nHospSmall.uo} and ${nHospSmall.cr} hospitals were large enough for the small-site experiment, local two-parameter updates helped about one-third of them, and between-hospital variation in skill and coverage was substantial. Partial pooling of local updates towards the transferred model, as in hierarchical model updating, may help hospitals with intermediate sample sizes.[[c:janssen,moons]] EMOS was chosen because it delivers a full predictive distribution, including a point mass at anuria, conditional on predictors. Its parametric shape left the median and the upper urine tail miscalibrated; quantile recalibration corrected this, and the persistence benchmark with empirical errors, which corresponds to split-conformal prediction, was well calibrated by construction.[[c:romano,kuleshov]] Conformalised or recalibrated forecasts are therefore natural companions to EMOS.`));
 children.push(P(`For recovery at day 7, the forecast route and direct TabPFN were equivalent, and both exceeded penalised logistic regression on the same 49 features by ${f(-b15M.plr.dAUROC_vs_TabPFN, 3)} to ${f(-b15E.plr.dAUROC_vs_TabPFN, 3)} AUROC, a margin within the range of 0.009 to 0.040 reported for gradient boosting over logistic regression with the same predictors in a recent multi-database AKI study.[[c:wang]] Much of the discrimination reflected status at the landmark: ${pct(LM2.landmark["below_1.5"], 0)} of MIMIC-IV and ${pct(LE2.landmark["below_1.5"], 0)} of eICU patients already met the creatinine criterion, ${pct(LM2.landmark.urine_only_if_below15, 0)} and ${pct(LE2.landmark.urine_only_if_below15, 0)} of them included by the urine-output criterion alone. In patients still above the threshold, AUROCs fell to about ${f(r15(MT, "forecast_EMOS_MULTI").AUROC, 2)}, but the advantage of TabPFN over persistence increased. The practical advantage of the forecast route is that one distribution yields several recovery definitions and an interpretable range of expected creatinine. Clinically, a team could read off the probability that creatinine will still exceed twice baseline at day 7, for example to plan KRT or nephrology follow-up, or the expected range of urine output over the next day when deciding on diuretics, and each user can act at their own threshold, which the cost–loss view and the decision curves formalise. This flexibility is limited to creatinine-defined endpoints: for the composite endpoint that includes urine output, the creatinine forecast route was miscalibrated.`));
 children.push(P(`The strengths of this study include two large databases with temporal and external validation, proper scoring rules, ablations against simple benchmarks, a second foundation model, out-of-fold combination weights, hospital-clustered uncertainty, and complete code. This study has limitations. First, all analyses are exploratory: no protocol existed, the temporal test set was evaluated during development, and several analyses and the equivalence margin were added after earlier results were known. Second, the data are from US databases, eICU from 2014–2015, and eICU contains ICU creatinine only, so the last available creatinine often preceded day 7 and ICU discharge, which is informative and differs between databases, ended verification; restriction to values on days 6–7 with weighting did not change the conclusions, but competing-risk approaches were not applied. Third, the urine-coverage criterion excluded ${pct(1 - atRiskE / FE["after excluding bladder irrigation / nephrostomy output in the predictor window"], 0)} of at-risk eICU patients, which limits generalisability to units with less complete charting, and baselines in eICU were in-hospital minima, and patients without a baseline before AKI onset received their first ICU value. Fourth, a single landmark was studied, the foundation-model context was limited to 72 hours, and t0-alpha was pretrained on public data that include a healthcare domain; the technical report does not list MIMIC or eICU, but overlap cannot be fully excluded.[[c:t0]] Fifth, forecasts provided quantiles only, so events spanning several hours require reordering methods that we did not apply. Sixth, the decision curves assume a generic intervention, and subgroup analyses were descriptive with combined ethnicity groups. Finally, deployed forecasts may change the outcomes they predict, which cannot be assessed retrospectively.[[c:feedback,prophecy]]`));
-children.push(P(`In conclusion, zero-shot foundation-model forecasts of kidney function should not be used without post-processing, a small post-processor transfers across hospitals, and simple persistence-based benchmarks are hard to beat and should accompany every evaluation. A forecast distribution of creatinine is a practical way to obtain several recovery definitions from one model. Future work should test these findings in local cohorts with complete follow-up, compare EMOS with conformal and hierarchical updating at small sites, extend forecasts to multi-hour events and further landmarks, and study their effect on clinical decisions prospectively.`));
+if (BMC) { counting = true; children.push(H1("Conclusions")); }
+children.push(P(BMC ? `Zero-shot foundation-model forecasts of kidney function should not be used without post-processing, a small post-processor transfers across hospitals, and simple persistence-based benchmarks are hard to beat and should accompany every evaluation. A forecast distribution of creatinine is a practical way to obtain several recovery definitions from one model. Future work should test these findings in local cohorts with complete follow-up, compare EMOS with conformal and hierarchical updating at small sites, extend forecasts to multi-hour events and further landmarks, and study their effect on clinical decisions prospectively.` : `In conclusion, zero-shot foundation-model forecasts of kidney function should not be used without post-processing, a small post-processor transfers across hospitals, and simple persistence-based benchmarks are hard to beat and should accompany every evaluation. A forecast distribution of creatinine is a practical way to obtain several recovery definitions from one model. Future work should test these findings in local cohorts with complete follow-up, compare EMOS with conformal and hierarchical updating at small sites, extend forecasts to multi-hour events and further landmarks, and study their effect on clinical decisions prospectively.`));
 counting = false;
 if (NPJ) {
   methods();
@@ -300,6 +310,20 @@ if (NPJ) {
   children.push(P("MIMIC-IV (version 3.1) and the eICU Collaborative Research Database are available from PhysioNet to credentialed users who complete the required training and sign the data use agreement. The authors do not share patient-level data. Aggregate results underlying the figures and tables are provided in the Supplementary Information."));
   children.push(H1("Code availability"));
   children.push(P("The complete analysis code, from cohort construction to the manuscript numbers, is provided as Supplementary Code and at https://github.com/awbene/emos-kidney-forecasting [to be made public and archived on Zenodo before submission]. t0-alpha, Chronos-2 and TabPFN were used as publicly released."));
+} else if (BMC) {
+  children.push(H1("Abbreviations"));
+  children.push(P("AKI: acute kidney injury; AUROC: area under the receiver operating characteristic curve; CI: confidence interval; CRPS: continuous ranked probability score; eGFR: estimated glomerular filtration rate; eICU-CRD: eICU Collaborative Research Database; EMOS: ensemble model output statistics; ICU: intensive care unit; IPW: inverse-probability weighting; IQR: interquartile range; KDIGO: Kidney Disease: Improving Global Outcomes; KRT: kidney replacement therapy; MAE: mean absolute error; MIMIC-IV: Medical Information Mart for Intensive Care IV; PIT: probability integral transform; QS: quantile score; SD: standard deviation; TRIPOD+AI: Transparent Reporting of a multivariable prediction model for Individual Prognosis Or Diagnosis, extension for artificial intelligence", { align: AlignmentType.LEFT }));
+  children.push(H1("Declarations"));
+  const D = [
+    ["Ethics approval and consent to participate", "This study is a secondary analysis of the de-identified MIMIC-IV and eICU-CRD databases, accessed under PhysioNet credentialed access and data use agreements. The collection of MIMIC-IV was approved by the institutional review boards of the Beth Israel Deaconess Medical Center and the Massachusetts Institute of Technology, and that of eICU-CRD was exempt from institutional review board approval under the safe harbour de-identification of the Health Insurance Portability and Accountability Act; the requirement for informed consent was waived. No additional ethics approval or consent was required for this analysis."],
+    ["Consent for publication", "Not applicable."],
+    ["Availability of data and materials", "MIMIC-IV (version 3.1) and eICU-CRD (version 2.0) are available from PhysioNet (https://physionet.org) to credentialed users who complete the required training and sign the data use agreement. The authors do not share patient-level data. Aggregate results are provided in Additional file 1. The complete analysis code, from cohort construction to the manuscript numbers, is provided in Additional file 1 and at https://github.com/awbene/emos-kidney-forecasting [to be made public and archived on Zenodo before submission]. t0-alpha, Chronos-2 and TabPFN were used as publicly released."],
+    ["Competing interests", "The authors declare that they have no competing interests [to be confirmed by all authors]."],
+    ["Funding", "Not applicable. This work received no funding."],
+    ["Authors' contributions", "[Draft, to be confirmed] BM: conceptualisation, data curation, formal analysis, software, methodology, writing – original draft. NZ: methodology, validation, writing – original draft. OR and DP: supervision, writing – review and editing. SE: conceptualisation, supervision, writing – original draft. All authors read and approved the final manuscript."],
+    ["Acknowledgements", "Not applicable."],
+  ];
+  for (const [h, t] of D) { children.push(H2(h)); children.push(P(t, { align: AlignmentType.LEFT })); }
 } else {
 children.push(H1("Declarations"));
 children.push(P("Ethics approval and consent: Secondary analysis of de-identified public databases (MIMIC-IV, eICU-CRD) under PhysioNet credentialed access; no additional ethics approval or consent was required."));
@@ -390,7 +414,7 @@ children.push(tnote("Models fitted as in the main analysis and evaluated in the 
 
 // Figures
 children.push(new Paragraph({ children: [new PageBreak()] }));
-children.push(H1("Figures"));
+children.push(H1(BMC ? "Figure titles and legends" : "Figures"));
 const STAR = "\u2217";
 const FIGS = [
   ["emos_figure1_design.png", "**Figure 1.** Study design. Forecasts were issued 48 hours after AKI onset (time zero). Part 1 post-processed zero-shot t0-alpha forecasts of hourly urine output and creatinine with EMOS, compared them with persistence and a simple regression, and tested transfer to eICU and refitting at small sites. Part 2 combined four forecasters of day-7 creatinine and derived the probability of recovery at several thresholds, compared with direct classifiers. Patient numbers refer to the at-risk cohorts."],
@@ -400,7 +424,14 @@ const FIGS = [
   ["cr7_forecast_all_eicu.png", `**Figure 5.** Part 2, eICU external validation. Panels as in Figure 4; all models were fitted on MIMIC-IV (CRPS n=${n0(cE.mu.n)}; calibration n=${n0(b15E.fc.n)}).`],
   ["emos_figure6_dca.png", `**Figure 6.** Decision curves for flagging patients at risk of non-recovery by day 7 (death, KRT or creatinine ≥1.5× baseline). (A, B) Net benefit across threshold probabilities for the forecast route (multi-model EMOS), the forecast route with the persistence forecaster only, the direct TabPFN and logistic regression classifiers, and the strategies of flagging all or no patients; MIMIC-IV temporal test (n=${n0(b15M.fc.n)}) and eICU external validation (n=${n0(b15E.fc.n)}). (C, D) Relative economic value of the cost–loss model, the net benefit relative to the better default strategy (0) and a perfect forecast (1); the x-axis is read as the cost–loss ratio.`],
 ];
-for (const [file, cap] of FIGS) { children.push(image(file)); children.push(caption(cap)); }
+if (BMC) {
+  const FD = path.join(HERE, "bmc_figures");
+  fs.mkdirSync(FD, { recursive: true });
+  FIGS.forEach(([file, cap], i) => {
+    fs.copyFileSync(path.join(FIG, file), path.join(FD, `Figure${i + 1}.png`));
+    children.push(caption(cap));
+  });
+} else for (const [file, cap] of FIGS) { children.push(image(file)); children.push(caption(cap)); }
 
 // ------------------------------------------------------------------ document ----------------------------------------
 const doc = new Document({
@@ -416,14 +447,15 @@ const doc = new Document({
   numbering: { config: [{ reference: "refs", levels: [{ level: 0, format: LevelFormat.DECIMAL, text: "%1.", alignment: AlignmentType.LEFT,
     style: { paragraph: { indent: { left: 540, hanging: 540 } } } }] }] },
   sections: [{
-    properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } },
+    properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } },
+      ...(BMC ? { lineNumbers: { countBy: 1, restart: LineNumberRestartFormat.CONTINUOUS } } : {}) },
     footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER,
       children: [new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 20 })] })] }) },
     children,
   }],
 });
 Packer.toBuffer(doc).then((buf) => {
-  const OUT = NPJ ? "emos_kidney_forecasting_npj.docx" : "emos_kidney_forecasting.docx";
+  const OUT = NPJ ? "emos_kidney_forecasting_npj.docx" : BMC ? "emos_kidney_forecasting_bmc.docx" : "emos_kidney_forecasting.docx";
   fs.writeFileSync(path.join(HERE, OUT), buf);
   console.log(`written ${OUT}; ${NPJ ? "main text excl. Methods" : "main text"} ~${WORDS.main} words; ${order.length} references`);
 });

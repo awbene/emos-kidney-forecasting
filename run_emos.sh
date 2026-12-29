@@ -46,9 +46,9 @@ cd emos_paper
 (cd refs && $PY fetch_refs.py > /dev/null)                   # PubMed records (public metadata)
 $PY collect_numbers.py
 npm install --silent
-for V in "" npj; do
+for V in "" npj bmc; do
   VARIANT=$V node build_manuscript.js
   VARIANT=$V node build_supplement.js
 done
-[ -f checklists/TRIPODAI_template.docx ] && $PY make_tripod_npj.py || echo "TRIPOD+AI template not found - see README"
+[ -f checklists/TRIPODAI_template.docx ] && $PY make_tripod_npj.py && VARIANT=bmc $PY make_tripod_npj.py || echo "TRIPOD+AI template not found - see README"
 echo DONE

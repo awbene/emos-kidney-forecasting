@@ -16,3 +16,4 @@ emos_paper/numbers.json
 *.png
 *.tif
 __pycache__/
+emos_paper/bmc_figures/
