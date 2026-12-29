@@ -1,5 +1,5 @@
 """
-Step 9 (pilot): weather-style statistical post-processing (EMOS) of the t0-alpha zero-shot forecasts.
+Step 9: weather-style statistical post-processing (EMOS) of the t0-alpha zero-shot forecasts.
 
 Idea: in meteorology, raw ensemble forecasts are biased and under-dispersive; Ensemble Model Output Statistics (EMOS,
 Gneiting et al. 2005, non-homogeneous regression) fits a parametric predictive distribution whose location and spread
@@ -24,8 +24,8 @@ Methods (each delivers the same 7 quantiles 0.05..0.95, so all are scored identi
 Scores: quantile score QS = mean pinball loss over the 7 levels (x2 approximates the CRPS; the forecast-hub standard),
         coverage of the 80% (q10-q90) and 90% (q05-q95) intervals, quantile calibration (share of observations below
         each quantile; ideal = the level). Patient-cluster bootstrap CIs for QS differences.
-Outputs (aggregates only): results/emos_pilot_scores{SUFFIX}.csv, emos_pilot_by_lead{SUFFIX}.csv,
-        emos_pilot_calibration{SUFFIX}.csv, emos_pilot_coefs{SUFFIX}.json, figures/emos_pilot{SUFFIX}.png
+Outputs (aggregates only): results/emos_part1_scores{SUFFIX}.csv, emos_part1_by_lead{SUFFIX}.csv,
+        emos_part1_calibration{SUFFIX}.csv, emos_part1_coefs{SUFFIX}.json, figures/emos_part1{SUFFIX}.png
 Verification pairs are cached locally in data/emos_pairs{SUFFIX}.parquet (patient-level data; never shared).
 """
 import json
@@ -128,13 +128,13 @@ axes[0, 0].legend(frameon=False, fontsize=11)
 sns.despine()
 plt.tight_layout()
 (HERE / "figures").mkdir(exist_ok=True)
-plt.savefig(HERE / "figures" / f"emos_pilot{SUFFIX}.png", dpi=300, bbox_inches="tight")
+plt.savefig(HERE / "figures" / f"emos_part1{SUFFIX}.png", dpi=300, bbox_inches="tight")
 
 res = pd.DataFrame(scores)
-res.to_csv(HERE / "results" / f"emos_pilot_scores{SUFFIX}.csv", index=False)
-pd.DataFrame(by_lead).to_csv(HERE / "results" / f"emos_pilot_by_lead{SUFFIX}.csv", index=False)
-pd.DataFrame(calib).to_csv(HERE / "results" / f"emos_pilot_calibration{SUFFIX}.csv", index=False)
-(HERE / "results" / f"emos_pilot_coefs{SUFFIX}.json").write_text(json.dumps(coefs, indent=1))
+res.to_csv(HERE / "results" / f"emos_part1_scores{SUFFIX}.csv", index=False)
+pd.DataFrame(by_lead).to_csv(HERE / "results" / f"emos_part1_by_lead{SUFFIX}.csv", index=False)
+pd.DataFrame(calib).to_csv(HERE / "results" / f"emos_part1_calibration{SUFFIX}.csv", index=False)
+(HERE / "results" / f"emos_part1_coefs{SUFFIX}.json").write_text(json.dumps(coefs, indent=1))
 pd.set_option("display.width", 200)
 print(res[["target", "method", "n_obs", "n_patients", "QS", "QS_lo", "QS_hi", "skill_vs_PERS", "MAE_median",
            "cov80", "cov90", "dQS_vs_T0", "dQS_vs_T0_lo", "dQS_vs_T0_hi"]].round(4).to_string(index=False))

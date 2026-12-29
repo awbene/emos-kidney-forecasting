@@ -1,7 +1,7 @@
 # Weather-style post-processing of kidney function forecasts after AKI (MIMIC-IV, eICU)
 
-Analysis code for the manuscript "Weather-forecasting post-processing calibrates foundation-model forecasts of kidney
-function across 124 hospitals: a retrospective cohort study".
+Analysis code for the manuscript "Weather-style post-processing of zero-shot forecasts of kidney function after acute
+kidney injury: a retrospective multicentre cohort study".
 
 Ensemble model output statistics (EMOS), the statistical post-processing used in operational weather forecasting, is
 applied to zero-shot forecasts of a time-series foundation model (t0-alpha) of hourly urine output and creatinine in
@@ -13,7 +13,9 @@ derive the probability of kidney recovery at day 7 from a forecast distribution 
 print and save aggregate results only; patient-level intermediate files are written to `data/` and are git-ignored.
 
 ## Requirements
-- Python 3.11 with the packages in `requirements.txt`; a CUDA GPU (t0-alpha, TabPFN)
+- Python 3.11 with the packages in `requirements.txt`; a CUDA GPU (t0-alpha, TabPFN, Chronos-2)
+- For `18_fm_sensitivity.py` only: `chronos-forecasting==3.0.0` (model amazon/chronos-2), e.g. in a separate virtual
+  environment with access to the other packages
 - reprodICU (https://github.com/CUB-CORR/reprodICU), commit 1dfb0c2, with the local patches in
   `patches/reprodICU_local.patch` (polars 2.x fix; chunked eICU joins; empty extracorporeal table for eICU)
 - Model weights: t0-alpha (Apache 2.0); TabPFN 2.5 (non-commercial licence tabpfn-2.5-license-v1.1; research use only)
@@ -28,13 +30,17 @@ print and save aggregate results only; patient-level intermediate files are writ
 | `01_build_cohort.py` | AKI onset, baseline creatinine, 48-hour landmark cohort, hourly series, day-7 endpoint |
 | `02_t0_forecast.py` | zero-shot t0-alpha forecasts (7 quantiles, 120 hours) |
 | `emos_core.py` | shared functions: verification pairs, closed-form CRPS (normal, zero-censored normal), EMOS fitting |
-| `09_emos_pilot.py` | Part 1: EMOS on MIMIC-IV development years, evaluation on test years |
+| `09_emos_part1.py` | Part 1: EMOS on MIMIC-IV development years, evaluation on test years |
 | `10_emos_transfer.py` | Part 1: transfer to eICU, per-hospital results, small-site refitting |
 | `11_cr7_forecast.py` | Part 2: multi-model forecast of day-7 creatinine, recovery probability vs direct classifiers |
 | `12_emos_descriptives.py` | Table 1 and distribution histograms |
 | `13_emos_figures.py` | design figure and transfer figure (Wilcoxon tests) |
 | `14_decision_curves.py` | decision curves and cost–loss relative economic value |
 | `15_subgroups.py` | performance by sex, age group and ethnicity |
+| `16_part1_revision.py` | Part 1 benchmarks and diagnostics: persistence-only EMOS, linear regression on recent observations, quantile recalibration, PIT and rank histograms, KRT censoring, hospital-cluster bootstrap |
+| `17_part2_revision.py` | Part 2 sensitivity analyses: landmark status, timing of the last creatinine (incl. inverse-probability weighting), baseline source, net benefit vs the persistence route |
+| `18_fm_sensitivity.py` | foundation-model checks: t0-alpha with carried-forward creatinine and Chronos-2, raw and after EMOS (needs `chronos-forecasting`) |
+| `19_flow_figure.py` | participant flow diagram (aggregate counts) |
 | `emos_paper/` | `collect_numbers.py` (all manuscript numbers from the results), Word builders (`VARIANT=npj` for the npj Digital Medicine format), TRIPOD+AI checklist |
 
 Scripts 00–02 are shared with the companion analysis of kidney recovery (same cohorts and forecasts).

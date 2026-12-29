@@ -11,8 +11,8 @@ const HERE = __dirname, ROOT = path.join(HERE, ".."), FIG = path.join(ROOT, "fig
 const N = JSON.parse(fs.readFileSync(path.join(HERE, "numbers.json"), "utf8"));
 const FONT = "Arial";
 const NPJ = process.env.VARIANT === "npj";
-const TITLE = NPJ ? "Weather-forecasting post-processing calibrates foundation-model forecasts of kidney function across 124 hospitals: a retrospective cohort study"
-  : "Calibrated Probabilistic Forecasts of Kidney Function after Acute Kidney Injury Using Weather-Forecasting Post-Processing";
+const TITLE = NPJ ? "Weather-style post-processing of zero-shot forecasts of kidney function after acute kidney injury: a retrospective multicentre cohort study"
+  : "Weather-Style Post-Processing of Kidney Function Forecasts after Acute Kidney Injury: A Retrospective Multicenter Cohort Study";
 const f = (x, d = 3) => (x === null || x === undefined ? "NA" : Number(x).toFixed(d));
 const pct = (x, d = 1) => (100 * x).toFixed(d) + "%";
 const n0 = (x) => Number(x).toLocaleString("en-US");
@@ -67,7 +67,13 @@ for (const t of ["Supplementary Figure S1. Histograms of continuous variables (d
   "Supplementary Figure S3. Performance by sex, age group and ethnicity",
   "Supplementary Table S6. Recovery at day 7 by sex, age group and ethnicity",
   "Supplementary Table S7. Hourly forecasts by sex, age group and ethnicity",
-  "Code S1–S6. Complete, commented analysis code, in the order of the Results"]) ch.push(P("• " + t));
+  "Supplementary Figure S4. Flow diagram of both cohorts",
+  "Supplementary Figure S5. PIT histograms of the EMOS-type models",
+  "Supplementary Figure S6. Coverage of the 80% interval by lead time",
+  "Supplementary Table S8. Part 1: ablations without the foundation model, quantile recalibration and calibration of the tails",
+  "Supplementary Table S9. Part 1: calibration and skill across eICU hospitals",
+  "Supplementary Table S10. Part 1: alternative creatinine input and a second foundation model (Chronos-2)",
+  "Code S1–S7. Complete, commented analysis code, in the order of the Results"]) ch.push(P("• " + t));
 
 // ---- Figure S1 ----
 ch.push(new Paragraph({ children: [new PageBreak()] }));
@@ -115,16 +121,17 @@ ch.push(table(["Variable: method", ...lv.map(String)], rowsS3, [2860, 900, 900, 
 
 // ---- Table S4 ----
 ch.push(H1("Supplementary Table S4"));
-const lab4 = { direct_LR_M1: "Direct logistic regression (M1)", direct_TabPFN_M6: "Direct TabPFN (M6)", forecast_EMOS_PERS: "Forecast: persistence", forecast_EMOS_T0: "Forecast: t0-alpha", forecast_EMOS_OLS: "Forecast: linear regression", forecast_EMOS_TPFN: "Forecast: TabPFN", forecast_EMOS_MULTI: "Forecast: multi-model EMOS" };
+const lab4 = { direct_LR_M1: "Direct LR (M1)", direct_PLR_full: "Direct penalised LR, all features", direct_TabPFN_M6: "Direct TabPFN (M6)", forecast_PERS_LRhurdle: "Forecast: persistence + logistic hurdle", forecast_EMOS_PERS: "Forecast: persistence", forecast_EMOS_T0: "Forecast: t0-alpha", forecast_EMOS_OLS: "Forecast: linear regression", forecast_rawTPFN: "Forecast: TabPFN raw (no EMOS)", forecast_EMOS_TPFN: "Forecast: TabPFN", forecast_EMOS_MULTI: "Forecast: multi-model EMOS" };
 const rowsS4 = [];
-for (const [c, cl] of [["mimic", "MIMIC-IV"], ["eicu", "eICU"]]) for (const thr of [1.5, 2.0]) for (const k of Object.keys(lab4)) {
+for (const [c, cl] of [["mimic", "MIMIC-IV"], ["eicu", "eICU"]]) for (const thr of ["1.25", "1.5", "2.0", "3.0", "composite"]) for (const k of Object.keys(lab4)) {
   const r = get(N[`p2_bin_${c}`], { threshold: thr, model: k });
-  rowsS4.push([`${cl}, <${thr.toFixed(1)}×: ${lab4[k]}`, `${n0(r.n)} (${n0(r.events)})`, `${f(r.AUROC)} (${f(r.AUROC_lo)}–${f(r.AUROC_hi)})`,
+  if (!r) continue;
+  rowsS4.push([`${cl}, ${thr === "composite" ? "composite" : "<" + thr + "×"}: ${lab4[k]}`, `${n0(r.n)} (${n0(r.events)})`, `${f(r.AUROC)} (${f(r.AUROC_lo)}–${f(r.AUROC_hi)})`,
     k === "direct_TabPFN_M6" ? "reference" : `${f(r.dAUROC_vs_TabPFN)} (${f(r.d_lo)} to ${f(r.d_hi)})`, f(r.Brier), f(r.cal_intercept, 2), f(r.cal_slope, 2)]);
 }
-ch.push(P("Supplementary Table S4. Part 2: recovery at day 7 at two creatinine thresholds (1.5× and 2.0× baseline). For 2.0×, the direct classifiers were refitted on that endpoint; the forecast route reused the same distribution.", { bold: true, size: 20 }));
-ch.push(table(["Cohort, threshold: model", "n (recovered)", "AUROC (95% CI)", "ΔAUROC vs direct TabPFN (95% CI)", "Brier", "Calibration intercept", "Calibration slope"], rowsS4, [3000, 1100, 1500, 1700, 700, 800, 800], 15));
-ch.push(note("Calibration intercept (calibration-in-the-large) and slope from logistic recalibration of the predicted probabilities. Bootstrap CIs from 2,000 samples; differences paired."));
+ch.push(P("Supplementary Table S4. Part 2: recovery at day 7 at four creatinine thresholds (1.25×, 1.5×, 2.0× and 3.0× baseline) and for the composite endpoint of the companion study (creatinine and urine output). The direct classifiers were refitted on each endpoint; the forecast routes reused the same distribution.", { bold: true, size: 20 }));
+ch.push(table(["Cohort, endpoint: model", "n (recovered)", "AUROC (95% CI)", "ΔAUROC vs direct TabPFN (95% CI)", "Brier", "Calibration intercept", "Calibration slope"], rowsS4, [3000, 1100, 1500, 1700, 700, 800, 800], 14));
+ch.push(note("Calibration intercept (calibration-in-the-large) and slope from logistic recalibration of the predicted probabilities. Hurdle model: TabPFN classifier, except for the persistence + logistic hurdle route (logistic regression on the five reference predictors). TabPFN raw: the TabPFN regressor's median and 10th–90th percentile width used as a normal distribution without EMOS. Composite endpoint: alive, no KRT, last creatinine <1.5× baseline and no urine output <0.5 ml/kg/h over 6 hours in the 24 hours before day 7 or ICU discharge. LR, logistic regression. Bootstrap CIs from 2,000 samples; differences paired."));
 
 // ---- Figure S2 and Table S5 (decision curves) ----
 ch.push(new Paragraph({ children: [new PageBreak()] }));
@@ -161,6 +168,54 @@ ch.push(table(["Cohort, variable, subgroup", "Patients (observations)", "QS raw 
 ch.push(note("EMOS = EMOS2 (t0-alpha and persistence), fitted on MIMIC-IV development years for the MIMIC-IV test set and on all MIMIC-IV patients for eICU, as in the main analysis. Lower QS is better; ideal coverage 80%."));
 
 // ---- Code ----
+// ---- revision: Figures S4-S6, Tables S8-S10 ----
+const R1 = (coh, t, m) => get(N.rev1, { cohort: coh, target: t, method: m });
+ch.push(new Paragraph({ children: [new PageBreak()] }));
+ch.push(H1("Supplementary Figure S4"));
+ch.push(image("emos_figureS4_flow.png", 6.5));
+ch.push(P("Supplementary Figure S4. Flow diagram of the MIMIC-IV and eICU cohorts. The urine-coverage criterion (at least 80% of hours with charted urine output from AKI onset to the landmark) was required for the hourly urine-output context of the foundation model.", { size: 20 }));
+ch.push(H1("Supplementary Figure S5"));
+ch.push(image("emos_figureS_pit.png", 6.5));
+ch.push(P("Supplementary Figure S5. Probability integral transform (PIT) histograms of the EMOS-type models for urine output (a–d; randomised at zero) and creatinine (e–h), MIMIC-IV temporal test (blue) and eICU (orange). A calibrated forecast has a flat histogram at 1; a U shape indicates overconfidence, a slope indicates bias. The excess at PIT >0.9 for urine output shows that the upper tail is too light; the excess between 0.2 and 0.5 shows that the median is slightly too high.", { size: 20 }));
+ch.push(H1("Supplementary Figure S6"));
+ch.push(image("emos_figureS_leadcal.png", 6.5));
+ch.push(P("Supplementary Figure S6. Coverage of the central 80% forecast interval by lead time for urine output (a, b) and creatinine (c, d) in the MIMIC-IV temporal test set and in eICU. The dashed line marks nominal coverage. The number of observations per lead-time block is shown on the x-axis.", { size: 20 }));
+ch.push(H1("Supplementary Table S8"));
+const mS8 = { PERS: "Persistence + empirical errors", T0: "Raw t0-alpha", EMOS1: "EMOS, t0-alpha only", EMOS2: "EMOS2, t0-alpha + persistence", EMOS_P: "EMOS, persistence only", REG: "Simple regression", EMOS2_QR: "EMOS2 + quantile recalibration" };
+const rowsS8 = [];
+for (const coh of ["MIMIC-IV test", "eICU"]) for (const [t, tl] of [["uo", "urine output"], ["cr", "creatinine"]]) for (const m of Object.keys(mS8)) {
+  const r = R1(coh, t, m), bn = coh === "eICU" ? "hospital" : "patient";
+  rowsS8.push([`${coh === "eICU" ? "eICU" : "MIMIC-IV"}, ${tl}: ${mS8[m]}`, f(r.QS, 4), m === "EMOS2" ? "reference" : `${f(r.d_vs_EMOS2, 4)}` + (r[`d_vs_EMOS2_lo_${bn}`] !== undefined && r[`d_vs_EMOS2_lo_${bn}`] !== null ? ` (${f(r[`d_vs_EMOS2_lo_${bn}`], 4)} to ${f(r[`d_vs_EMOS2_hi_${bn}`], 4)})` : ""),
+    f(r.MAE_median, 3), pct(r.cov80, 1), pct(r.cov90, 1), pct(r.below_q05, 1), pct(r.below_median, 1), pct(r.above_q95, 1)]);
+}
+ch.push(P("Supplementary Table S8. Part 1: models without the foundation model, quantile recalibration and calibration of the tails (MIMIC-IV temporal test; eICU with all models fitted on MIMIC-IV)", { bold: true, size: 20 }));
+ch.push(table(["Cohort, variable: method", "QS", "Δ QS vs EMOS2 (95% CI)", "MAE", "80% cov.", "90% cov.", "Below q05 (5%)", "Below median (50%)", "Above q95 (5%)"], rowsS8, [2900, 700, 1700, 650, 700, 700, 800, 800, 800], 14));
+ch.push(note("QS, quantile score (ml/kg/h or mg/dl); MAE, mean absolute error of the forecast median. Ideal values in parentheses. Simple regression: 6-hour and 24-hour mean urine output before the landmark, or last creatinine and last creatinine measured ≥24 hours before the landmark, with lead-time interactions and lead-dependent spread. Quantile recalibration: requested levels replaced by development-set PIT quantiles per lead block. CIs for differences from 1,000 bootstrap samples resampled by patient (MIMIC-IV) or by hospital (eICU). KRT-censored results: " + ["MIMIC-IV test, KRT-censored", "eICU, KRT-censored"].map((c) => ["uo", "cr"].map((t) => `${c.split(",")[0]} ${t === "uo" ? "urine" : "creatinine"} QS persistence ${f(R1(c, t, "PERS").QS)}, raw ${f(R1(c, t, "T0").QS)}, EMOS2 ${f(R1(c, t, "EMOS2").QS)}`).join("; ")).join("; ") + "."));
+ch.push(H1("Supplementary Table S9"));
+const HXs = N.rev1_extra.hospitals;
+const rowsS9 = [];
+for (const [t, tl] of [["uo", "Urine output"], ["cr", "Creatinine"]]) for (const m of ["T0", "PERS", "EMOS2", "EMOS_P", "REG", "EMOS2_QR"]) {
+  const x = HXs[t][m];
+  rowsS9.push([`${tl} (${HXs[t].n_hospitals} hospitals, ${n0(HXs[t].n_patients)} patients): ${mS8[m]}`, `${pct(x.cov80_med, 0)} (${pct(x.cov80_iqr[0], 0)}–${pct(x.cov80_iqr[1], 0)})`, `${pct(x.cov80_range[0], 0)}–${pct(x.cov80_range[1], 0)}`, pct(x.below_med_med, 0),
+    m === "PERS" ? "reference" : `${(100 * x.rel_vs_PERS_med).toFixed(1)}% (${(100 * x.rel_vs_PERS_p10_p90[0]).toFixed(1)}% to ${(100 * x.rel_vs_PERS_p10_p90[1]).toFixed(1)}%)`, m === "PERS" ? "—" : pct(x.better_than_PERS, 0)]);
+}
+ch.push(P("Supplementary Table S9. Part 1: calibration and skill across eICU hospitals with at least 20 patients (models fitted on MIMIC-IV and applied unchanged)", { bold: true, size: 20 }));
+ch.push(table(["Variable: method", "80% coverage, median (IQR)", "80% coverage, range", "Below median, median", "QS change vs persistence, median (10th–90th percentile)", "Hospitals better than persistence"], rowsS9, [3300, 1300, 1100, 900, 1900, 1000], 14));
+ch.push(H1("Supplementary Table S10"));
+const fmN = { T0: "t0-alpha, sparse creatinine (main analysis)", T0_LOCF: "t0-alpha, creatinine carried forward", CHR2: "Chronos-2, sparse creatinine", CHR2_LOCF: "Chronos-2, creatinine carried forward" };
+const rowsS10 = [];
+for (const [t, tl] of [["uo", "Urine output"], ["cr", "Creatinine"]]) {
+  const pe = get(N.rev1_fm, { forecaster: "T0", target: t, version: "PERS" });
+  rowsS10.push([`${tl}: persistence + empirical errors`, f(pe.QS), f(pe.QS_1_6h), f(pe.MAE_median), pct(pe.cov80, 1), pct(pe.below_q05, 1), "—", "—", "—"]);
+  for (const k of Object.keys(fmN)) {
+    const r = get(N.rev1_fm, { forecaster: k, target: t, version: "raw" }), e = get(N.rev1_fm, { forecaster: k, target: t, version: "EMOS2" });
+    rowsS10.push([`${tl}: ${fmN[k]}`, f(r.QS), f(r.QS_1_6h), f(r.MAE_median), pct(r.cov80, 1), pct(r.below_q05, 1), f(e.QS), pct(e.cov80, 1), f(e.w_t0_median, 2)]);
+  }
+}
+ch.push(P("Supplementary Table S10. Part 1: raw and post-processed forecasts with an alternative creatinine input and a second foundation model (MIMIC-IV temporal test)", { bold: true, size: 20 }));
+ch.push(table(["Variable: forecaster", "Raw QS", "Raw QS 1–6 h", "Raw MAE", "Raw 80% cov.", "Raw below q05", "EMOS2 QS", "EMOS2 80% cov.", "EMOS2 weight of model median"], rowsS10, [3300, 750, 800, 750, 800, 800, 800, 850, 1000], 14));
+ch.push(note("Same context, covariates, horizon, verification pairs and EMOS2 specification as the main analysis. Carried forward: each creatinine value repeated hourly until the next measurement (missing only before the first value). Chronos-2: amazon/chronos-2 (chronos-forecasting 3.0.0), multivariate with the same past covariates. t0-alpha: tfc-t0 0.6.1, whose 5th and 95th percentiles are extrapolated with exponential tails. QS, quantile score; MAE, mean absolute error of the median."));
+
 const CODE = [
   ["Code S1. Study population (Results: Study population; Table 1; Supplementary Figure S1)",
     "00_build_reprodicu.py builds the harmonised reprodICU tables; 01_build_cohort.py defines AKI onset, baseline creatinine, the 48-hour landmark cohort, the hourly context series and the cr7 endpoint (run once with DATA_TAG=_all for MIMIC-IV and with REPRODICU_DATASETS=eICU, DATA_TAG=_all_eicu, PREADM_BASELINE=0, SPLIT_YEAR=9999 for eICU); 12_emos_descriptives.py produces Table 1 and the histograms. Outputs: data/cohort_*.parquet, data/series_*.npz (local only), results/flow_*.json, results/emos_table1.csv, figures/emos_histograms.png.",
@@ -169,17 +224,20 @@ const CODE = [
     "02_t0_forecast.py runs t0-alpha zero-shot on every patient (GPU) and stores seven quantiles for 120 forecast hours. Output: data/t0_quantiles_*.npy, data/t0_features_*.parquet (local only).",
     ["02_t0_forecast.py"]],
   ["Code S3. Part 1: EMOS post-processing, MIMIC-IV temporal test (Results: Part 1, Figure 2, Table 2, Supplementary Tables S1–S3)",
-    "emos_core.py contains the shared functions (verification pairs, closed-form CRPS for the normal and the zero-censored normal distribution with a numerical check, minimum-CRPS EMOS fitting, quantile scores). 09_emos_pilot.py fits EMOS on the development years and evaluates the test years. Outputs: results/emos_pilot_*_all.*, figures/emos_pilot_all.png.",
-    ["emos_core.py", "09_emos_pilot.py"]],
+    "emos_core.py contains the shared functions (verification pairs, closed-form CRPS for the normal and the zero-censored normal distribution with a numerical check, minimum-CRPS EMOS fitting, quantile scores). 09_emos_part1.py fits EMOS on the development years and evaluates the test years. Outputs: results/emos_part1_*_all.*, figures/emos_part1_all.png.",
+    ["emos_core.py", "09_emos_part1.py"]],
   ["Code S4. Part 1: transfer to eICU and small-site refitting (Results: Part 1 transfer; Figure 3; Table 3)",
     "10_emos_transfer.py fits EMOS on all MIMIC-IV patients, applies it to eICU, summarises per hospital and runs the small-site experiment (parallel, 20 draws per hospital and sample size). 13_emos_figures.py draws Figure 1 and Figure 3 from the saved aggregates and runs the Wilcoxon signed-rank tests. Outputs: results/emos_transfer_*eicu.*, results/emos_smallsite_*eicu.csv, figures/emos_figure1_design.png, figures/emos_figure3_transfer.png.",
     ["10_emos_transfer.py", "13_emos_figures.py"]],
   ["Code S5. Part 2: multi-model forecast of day-7 creatinine and decision curves (Results: Part 2, Clinical usefulness; Figures 4–6; Table 4; Supplementary Tables S4–S7, Figures S2–S3)",
-    "11_cr7_forecast.py recomputes the day-7 creatinine, builds out-of-fold member forecasts (persistence, t0-alpha, linear regression, TabPFN regressor), fits single-member and multi-model EMOS, derives recovery probabilities with the hurdle decomposition, and compares them with the direct classifiers. Run without EXTERNAL_TAG for the MIMIC-IV temporal test and with EXTERNAL_TAG=_eicu for external validation. Outputs: results/cr7_forecast_*.csv/json, figures/cr7_forecast_all*.png; per-patient test probabilities (local only) for 14_decision_curves.py, which computes decision curves, relative economic value and bootstrap differences in net benefit (Figure 6, Supplementary Figure S2, Supplementary Table S5; outputs results/dca_*.csv, figures/emos_figure6_dca.png, figures/emos_figureS2_dca_2.0.png). 15_subgroups.py reports performance by sex, age group and ethnicity (Supplementary Figure S3, Supplementary Tables S6–S7).",
+    "11_cr7_forecast.py recomputes the day-7 creatinine, builds out-of-fold member forecasts (persistence, t0-alpha, linear regression, TabPFN regressor), fits single-member and multi-model EMOS, derives recovery probabilities with the hurdle decomposition, and compares them with the direct classifiers. Run without EXTERNAL_TAG for the MIMIC-IV temporal test and with EXTERNAL_TAG=_eicu for external validation. Outputs: results/cr7_forecast_*.csv/json, figures/cr7_forecast_all*.png; per-patient test probabilities (local only) for 14_decision_curves.py, which computes decision curves, relative economic value and bootstrap differences in net benefit (Figure 6, Supplementary Figure S2, Supplementary Table S5; outputs results/dca_*.csv, figures/emos_figure6_dca.png, figures/emos_figureS2_dca_2.0.png). 15_subgroups.py reports performance by sex, age group and ethnicity (Supplementary Figure S3, Supplementary Tables S6–S7). In the revision, 11_cr7_forecast.py additionally fits thresholds of 1.25× and 3.0×, penalised logistic regression on all features, the fully simple persistence route with a logistic hurdle, the raw TabPFN distribution without EMOS and the composite endpoint.",
     ["11_cr7_forecast.py", "14_decision_curves.py", "15_subgroups.py"]],
   ["Code S6. Manuscript numbers",
     "collect_numbers.py gathers all aggregate results into numbers.json, from which the manuscript text and tables are generated.",
     ["emos_paper/collect_numbers.py"]],
+  ["Code S7. Revision analyses (Supplementary Figures S4–S6, Supplementary Tables S4 and S8–S10, Table 5)",
+    "16_part1_revision.py fits the models without the foundation model, quantile recalibration, PIT and rank histograms, calibration by lead time and hospital, hospital-clustered bootstrap CIs, KRT censoring and the specimen check. 18_fm_sensitivity.py reruns t0-alpha with carried-forward creatinine and Chronos-2 (GPU) and scores them raw and after EMOS. 17_part2_revision.py reports status at the landmark, the subgroup at or above 1.5× baseline, timing of the day-7 creatinine with inverse-probability weighting, baseline source and net benefit versus the persistence route. 19_flow_figure.py draws the flow diagram. Outputs: results/rev1_*, results/rev2_*, figures/emos_figureS*.png.",
+    ["16_part1_revision.py", "17_part2_revision.py", "18_fm_sensitivity.py", "19_flow_figure.py"]],
 ];
 for (const [title, desc, files] of CODE) {
   ch.push(new Paragraph({ children: [new PageBreak()] }));

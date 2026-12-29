@@ -61,7 +61,7 @@ MIMIC = Path(os.environ.get("MIMIC4_DIR", Path.home() / "Downloads" / "mimic-iv-
 LM, END, S = 48, 168, 3600.0
 N_CI = int(os.environ.get("N_CI", 2000))
 RNG = np.random.default_rng(2026)
-THR = {"1.5": np.log(1.5), "2.0": np.log(2.0)}
+THR = {"1.5": np.log(1.5), "2.0": np.log(2.0), "1.25": np.log(1.25), "3.0": np.log(3.0)}   # 1.25 / 3.0 added in revision
 QLV = [0.1, 0.25, 0.5, 0.75, 0.9]
 ID, T = "Global ICU Stay ID", "Time Relative to Admission (seconds)"
 
@@ -170,6 +170,13 @@ def lr():
     return make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(C=1e4, max_iter=5000))
 
 
+def plr():
+    """Revision: penalised (L2, 5-fold CV-tuned) logistic regression on the full tabular feature set."""
+    from sklearn.linear_model import LogisticRegressionCV
+    return make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
+                         LogisticRegressionCV(Cs=10, cv=5, scoring="neg_log_loss", max_iter=5000))
+
+
 def chunks(f, X, n=500):
     return [f(X[i:i + n]) for i in range(0, len(X), n)]
 
@@ -259,6 +266,21 @@ for k in MEMBERS:
         hi = test.t0_r_q90.to_numpy()[st] if k == "T0" else m + test.TPFN_s.to_numpy()[st] / 2
         r["cov80"] = np.mean((lo <= y) & (y <= hi))
     rows.append(r)
+# revision: raw TabPFN quantiles as a Normal (median, (q90 - q10) / 2.563) without EMOS; paired CRPS differences
+mu_raw, sd_raw = test.TPFN_m.to_numpy(), test.TPFN_s.to_numpy() / (2 * 1.2816)
+fc_raw = (mu_raw, sd_raw)
+crps_raw = ec.crps_norm(y, mu_raw[st], sd_raw[st])
+rows.append(dict(method="rawNormal_TPFN", n=len(y), CRPS=crps_raw.mean(), MAE=np.mean(np.abs(y - mu_raw[st])),
+                 cov80=np.mean((mu_raw[st] - 1.2816 * sd_raw[st] <= y) & (y <= mu_raw[st] + 1.2816 * sd_raw[st]))))
+crps_all = {k: ec.crps_norm(y, mu[st], sd[st]) for k, (mu, sd) in fc.items()}
+crps_all["rawNormal_TPFN"] = crps_raw
+bidx = [RNG.integers(0, len(y), len(y)) for _ in range(1000)]
+for a_, b_ in (("EMOS_MULTI", "EMOS_PERS"), ("EMOS_TPFN", "EMOS_PERS"), ("EMOS_TPFN", "rawNormal_TPFN"),
+               ("EMOS_MULTI", "EMOS_TPFN")):
+    dd = crps_all[a_] - crps_all[b_]
+    bs = [dd[b].mean() for b in bidx]
+    rows.append(dict(method=f"diff_{a_}_minus_{b_}", n=len(y), CRPS=dd.mean(), CRPS_lo=np.percentile(bs, 2.5),
+                     CRPS_hi=np.percentile(bs, 97.5)))
 cont = pd.DataFrame(rows)
 cont.to_csv(HERE / "results" / f"cr7_forecast_continuous{TAG}.csv", index=False)
 pd.set_option("display.width", 220)
@@ -268,6 +290,8 @@ print(cont.round(4).to_string(index=False))
 # ---- 4b/c. binary endpoints ---------------------------------------------------------------------------------------
 clfD = tpfn_clf().fit(dev[TAB].to_numpy(float), dev.D.to_numpy())
 pD = np.concatenate([p[:, 1] for p in chunks(clfD.predict_proba, test[TAB].to_numpy(float))])
+# revision: fully simple hurdle (logistic regression on the 5 reference predictors) for the persistence route
+pD_lr = lr().fit(dev[REF].to_numpy(float), dev.D.to_numpy()).predict_proba(test[REF].to_numpy(float))[:, 1]
 
 
 def cal(yb, p):
@@ -291,29 +315,67 @@ for thr_name, thr in THR.items():
     pr["direct_TabPFN_M6"] = np.concatenate([p[:, 1] for p in chunks(m.predict_proba, test[TAB].to_numpy(float))])
     for k, (mu, sd) in fc.items():
         pr[f"forecast_{k}"] = (1 - pD) * norm.cdf((thr - mu) / sd)
+    # revision comparators
+    pr["direct_PLR_full"] = plr().fit(dev[TAB].to_numpy(float), yb_dev).predict_proba(test[TAB].to_numpy(float))[:, 1]
+    pr["forecast_PERS_LRhurdle"] = (1 - pD_lr) * norm.cdf((thr - fc["EMOS_PERS"][0]) / fc["EMOS_PERS"][1])
+    pr["forecast_rawTPFN"] = (1 - pD) * norm.cdf((thr - fc_raw[0]) / fc_raw[1])
     probs[thr_name] = (yb, pr)
     ref = pr["direct_TabPFN_M6"]
+    ref2 = pr["forecast_EMOS_PERS"]
     idx = [RNG.integers(0, len(yb), len(yb)) for _ in range(N_CI)]
     idx = [b for b in idx if 0 < yb[b].sum() < len(b)]
+    ab_ref = np.array([roc_auc_score(yb[b], ref[b]) for b in idx])
+    ab_ref2 = np.array([roc_auc_score(yb[b], ref2[b]) for b in idx])
     for k, p in pr.items():
         a = roc_auc_score(yb, p)
         ab = np.array([roc_auc_score(yb[b], p[b]) for b in idx])
-        dd = ab - np.array([roc_auc_score(yb[b], ref[b]) for b in idx])
+        dd = ab - ab_ref
+        d2 = ab - ab_ref2
         citl, slope = cal(yb, p)
         brow.append(dict(threshold=thr_name, model=k, n=len(yb), events=int(yb.sum()), AUROC=a,
                          AUROC_lo=np.percentile(ab, 2.5), AUROC_hi=np.percentile(ab, 97.5),
                          dAUROC_vs_TabPFN=a - roc_auc_score(yb, ref), d_lo=np.percentile(dd, 2.5),
-                         d_hi=np.percentile(dd, 97.5), Brier=brier_score_loss(yb, p), cal_intercept=citl,
-                         cal_slope=slope))
+                         d_hi=np.percentile(dd, 97.5), dAUROC_vs_PERSroute=a - roc_auc_score(yb, ref2),
+                         d2_lo=np.percentile(d2, 2.5), d2_hi=np.percentile(d2, 97.5),
+                         Brier=brier_score_loss(yb, p), cal_intercept=citl, cal_slope=slope))
+# revision: composite endpoint of the companion study (creatinine AND urine output; recovery by day 7 or ICU
+# discharge). Direct classifiers are refitted on it; the creatinine forecast route (1.5x) is evaluated unchanged.
+dv, tv = dev.y.notna().to_numpy(), test.y.notna().to_numpy()
+yc_dev, yc = dev.y.to_numpy()[dv].astype(int), test.y.to_numpy()[tv].astype(int)
+prc = {"direct_LR_M1": lr().fit(dev[REF].to_numpy(float)[dv], yc_dev).predict_proba(test[REF].to_numpy(float)[tv])[:, 1],
+       "direct_PLR_full": plr().fit(dev[TAB].to_numpy(float)[dv], yc_dev).predict_proba(test[TAB].to_numpy(float)[tv])[:, 1]}
+m = tpfn_clf().fit(dev[TAB].to_numpy(float)[dv], yc_dev)
+prc["direct_TabPFN_M6"] = np.concatenate([p[:, 1] for p in chunks(m.predict_proba, test[TAB].to_numpy(float)[tv])])
+for k in ("forecast_EMOS_MULTI", "forecast_EMOS_PERS"):
+    prc[k] = probs["1.5"][1][k][tv]
+idx = [RNG.integers(0, len(yc), len(yc)) for _ in range(N_CI)]
+idx = [b for b in idx if 0 < yc[b].sum() < len(b)]
+ab_ref = np.array([roc_auc_score(yc[b], prc["direct_TabPFN_M6"][b]) for b in idx])
+for k, p in prc.items():
+    ab = np.array([roc_auc_score(yc[b], p[b]) for b in idx])
+    citl, slope = cal(yc, p)
+    brow.append(dict(threshold="composite", model=k, n=len(yc), events=int(yc.sum()), AUROC=roc_auc_score(yc, p),
+                     AUROC_lo=np.percentile(ab, 2.5), AUROC_hi=np.percentile(ab, 97.5),
+                     dAUROC_vs_TabPFN=roc_auc_score(yc, p) - roc_auc_score(yc, prc["direct_TabPFN_M6"]),
+                     d_lo=np.percentile(ab - ab_ref, 2.5), d_hi=np.percentile(ab - ab_ref, 97.5),
+                     Brier=brier_score_loss(yc, p), cal_intercept=citl, cal_slope=slope))
 bin_ = pd.DataFrame(brow)
 bin_.to_csv(HERE / "results" / f"cr7_forecast_binary{TAG}.csv", index=False)
 # per-patient test probabilities (kept locally, never shared) for the decision-curve analysis in 14_decision_curves.py
 np.savez_compressed(HERE / "results" / f"cr7_forecast_probs{TAG}.npz",
                     **{f"{t}__{k}": v for t, (yb, pr) in probs.items() for k, v in pr.items()},
-                    **{f"{t}__y": yb for t, (yb, pr) in probs.items()})
+                    **{f"{t}__y": yb for t, (yb, pr) in probs.items()},
+                    **{f"comp__{k}": v for k, v in prc.items()}, comp__y=yc, comp__mask=tv,
+                    meta__ratioL=test.cr_L_ratio.to_numpy(float), meta__last_h=test.cr7_last_h_before_day7.to_numpy(float),
+                    meta__D=test.D.to_numpy(), meta__base_pre=test.baseline_pre_admission.to_numpy(bool),
+                    meta__site=test.care_site.astype(str).to_numpy(), meta__pD=pD, meta__pD_lr=pD_lr,
+                    meta__mu_multi=fc["EMOS_MULTI"][0], meta__sd_multi=fc["EMOS_MULTI"][1],
+                    meta__from_ward=test.cr7_from_ward.to_numpy(float),
+                    meta__X_ipw=test[REF + UR3].to_numpy(float))
 print("\n=== b/c) recovered at day 7 (alive, no KRT, creatinine < threshold x baseline), test ===")
 print(bin_.round(3).to_string(index=False))
 print(f"hurdle model P(death or KRT by day 7), TabPFN: test AUROC {roc_auc_score(test.D, pD):.3f}")
+print(f"hurdle model logistic (reference predictors): test AUROC {roc_auc_score(test.D, pD_lr):.3f}")
 if EXT:   # per hospital (>= 30 patients, >= 5 per class): forecast route vs direct TabPFN, threshold 1.5
     yb, pr = probs["1.5"]
     hrows = []
@@ -323,7 +385,11 @@ if EXT:   # per hospital (>= 30 patients, >= 5 per class): forecast route vs dir
             continue
         hrows.append(dict(site=s, n=len(idx), auc_direct=roc_auc_score(yb[idx], pr["direct_TabPFN_M6"][idx]),
                           auc_forecast=roc_auc_score(yb[idx], pr["forecast_EMOS_MULTI"][idx]),
-                          auc_lr=roc_auc_score(yb[idx], pr["direct_LR_M1"][idx])))
+                          auc_lr=roc_auc_score(yb[idx], pr["direct_LR_M1"][idx]),
+                          citl_direct=cal(yb[idx], pr["direct_TabPFN_M6"][idx])[0],
+                          citl_forecast=cal(yb[idx], pr["forecast_EMOS_MULTI"][idx])[0],
+                          oe_direct=yb[idx].mean() / pr["direct_TabPFN_M6"][idx].mean(),
+                          oe_forecast=yb[idx].mean() / pr["forecast_EMOS_MULTI"][idx].mean()))
     hs = pd.DataFrame(hrows)
     hs.to_csv(HERE / "results" / f"cr7_forecast_hospitals{TAG}.csv", index=False)
     dlt = hs.auc_forecast - hs.auc_direct
@@ -340,16 +406,16 @@ print(json.dumps({k: np.round(v, 3).tolist() for k, v in theta.items()}))
 pal = sns.color_palette("colorblind")
 fig, axes = plt.subplots(1, 2, figsize=(13, 5.5))
 ax = axes[0]
-cc = cont[cont.CRPS.notna()].reset_index(drop=True)
 lab = {"EMOS_PERS": "Persistence", "EMOS_T0": "t0-alpha", "EMOS_OLS": "Linear\nregression", "EMOS_TPFN": "TabPFN",
        "EMOS_MULTI": "Multi-model\nEMOS"}
+cc = cont[cont.method.isin(list(lab))].reset_index(drop=True)
 for i, r in cc.iterrows():
     ax.errorbar(i, r.CRPS, yerr=[[r.CRPS - r.CRPS_lo], [r.CRPS_hi - r.CRPS]], fmt="o", color=pal[i], ms=8, capsize=5,
                 lw=2)
 ax.set_xticks(range(len(cc)), [lab[m] for m in cc.method], fontsize=11)
 ax.set_ylabel("CRPS, log(day-7 creatinine / baseline)\n(lower = better; mean, 95% CI)", fontsize=12)
 COHORT = "eICU, external" if EXT else "MIMIC-IV temporal test"
-ax.set_title(f"a  Day-7 creatinine forecast after EMOS ({COHORT}, n={int(cc.n[0]):,} survivors without KRT)",
+ax.set_title(f"a  Day-7 creatinine forecast after EMOS\n    {COHORT}, n={int(cc.n[0]):,} survivors without KRT",
              loc="left", fontsize=11)
 ax = axes[1]
 yb, pr = probs["1.5"]
@@ -366,7 +432,7 @@ for i, k in enumerate(["direct_LR_M1", "direct_TabPFN_M6", "forecast_EMOS_MULTI"
 ax.plot([0, 1], [0, 1], color="grey", ls="--", lw=1)
 ax.set_xlabel("Predicted probability of recovery by day 7 (deciles)", fontsize=12)
 ax.set_ylabel("Observed proportion recovered", fontsize=12)
-ax.set_title(f"b  Calibration, cr7 endpoint ({COHORT}, n={len(yb):,}, {int(yb.sum()):,} recovered)", loc="left",
+ax.set_title(f"b  Calibration, recovery at day 7\n    {COHORT}, n={len(yb):,}, {int(yb.sum()):,} recovered", loc="left",
              fontsize=11)
 ax.legend(frameon=False, fontsize=10, loc="upper left")
 sns.despine()

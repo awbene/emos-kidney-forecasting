@@ -3,7 +3,7 @@ Step 13: manuscript figures that are rendered from saved aggregate results (no p
   Figure 1  study design (schematic)
   Figure 3  MIMIC-IV -> eICU transfer (per-hospital change, Wilcoxon signed-rank test against 0, star notation) and
             small-site refit learning curves (from results/emos_transfer_sites_eicu.csv, emos_smallsite_summary_eicu.csv)
-Figure 2 (09_emos_pilot.py), Figures 4-5 (11_cr7_forecast.py) are produced by the analysis scripts.
+Figure 2 (09_emos_part1.py), Figures 4-5 (11_cr7_forecast.py) are produced by the analysis scripts.
 """
 import json
 from pathlib import Path
@@ -46,7 +46,7 @@ def arrow(x1, y1, x2, y2):
 
 # timeline
 ax.plot([0.6, 13.4], [6.55, 6.55], color="0.3", lw=2)
-for x, lab in ((0.9, "ICU AKI onset\n(t0, KDIGO)"), (4.3, "48-h landmark\n(forecast issued)"), (13.1, "Day 7")):
+for x, lab in ((0.9, "ICU AKI onset\n(time zero, KDIGO)"), (4.3, "48-h landmark\n(forecast issued)"), (13.1, "Day 7")):
     ax.plot([x, x], [6.45, 6.65], color="0.3", lw=2)
     ax.text(x, 6.85, lab, ha="center", va="bottom", fontsize=10.5)
 ax.text(2.6, 6.2, "context: hourly urine output, creatinine,\ndiuretics, vasopressors, fluid balance, MAP", ha="center",

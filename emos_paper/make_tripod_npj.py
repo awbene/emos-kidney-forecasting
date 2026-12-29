@@ -54,10 +54,10 @@ def P(*snips):
 
 # ---- items -------------------------------------------------------------------------------------------------------
 S = {
-    "1": f"{P('Weather-forecasting post-processing calibrates')} (Title: forecasts of kidney function, 124 hospitals, "
+    "1": f"{P('Weather-style post-processing of zero-shot forecasts')} (Title: post-processing of forecasts of kidney function, "
          "retrospective cohort study). The target population (critically ill adults with persisting AKI) and the "
          "development and external evaluation design are given in the Abstract.",
-    "2": f"{P('Clinical prediction models usually reduce prognosis')} (Abstract); see the TRIPOD+AI for Abstracts "
+    "2": f"{P('Weather forecasting turns raw model output into calibrated')} (Abstract); see the TRIPOD+AI for Abstracts "
          "checklist",
     "3a": f"{P('affects more than half of critically ill adults', 'Most prognostic models for AKI reduce')} "
           "(Introduction, paragraphs 1–3: prognostic context, limitations of single-endpoint models, rationale for "
@@ -67,10 +67,10 @@ S = {
           "follow-up; Discussion: intended users are intensivists and nephrologists). The study is a methodological "
           "evaluation; the place in the care pathway is not specified further.",
     "3c": f"Not described in the Introduction. Performance by sex, age group and ethnicity is reported "
-          f"({P('Results were consistent across sex, age group and ethnicity')}; Supplementary Figure S3, Tables S6–S7) "
-          f"and its limits are discussed ({P('the subgroup analyses were descriptive')}).",
-    "4": f"{P('We therefore asked two questions')} (Introduction, last paragraph: evaluation of post-processing, "
-         "transfer and a forecast route against direct classification)",
+          f"({P('In every subgroup of sex, age group and ethnicity')}; Supplementary Figure S3, Tables S6–S7) "
+          f"and its limits are discussed ({P('subgroup analyses were descriptive with combined ethnicity groups')}).",
+    "4": f"{P('We asked three questions')} (Introduction, last paragraph: value of raw foundation-model forecasts, "
+         "post-processing against simple benchmarks and transfer, and a forecast route against direct classification)",
     "5a": f"{P('We used MIMIC-IV version 3.1', 'MIMIC-IV patients admitted before 2017 formed the development set')} "
           "(Methods: Data sources; development and temporal test data from MIMIC-IV, external evaluation data from "
           "eICU-CRD; routinely collected ICU data)",
@@ -81,13 +81,13 @@ S = {
           "[MIMIC-IV]; eICU-CRD from US hospitals, 123 of which contributed patients; intensive care units)",
     "6b": f"{P('were included at their first ICU stay with AKI', 'Patients were eligible if they were alive')} "
           "(Methods: inclusion and exclusion criteria, landmark eligibility)",
-    "6c": f"{P('using diuretic dose, vasopressor and inotrope infusion', 'Death and KRT counted as non-recovery')} "
+    "6c": f"{P('with diuretic dose, vasopressor and inotrope infusion', 'Death and KRT counted as non-recovery')} "
           "(treatments before the landmark used as covariates or predictors; KRT after the landmark part of the "
           "outcome; treatments after the landmark not modelled)",
     "7": f"{P('both harmonised with reprodICU', 'Forecasts were verified only against observed values')} "
          "(harmonisation with reprodICU; verification on observed values only); Supplementary Code S1 (plausibility "
          "filters, identical processing for all patients). Quality checks by sociodemographic group were not done.",
-    "8a": f"{P('Part 1 targeted every observed hourly urine output', 'recovery was defined as alive at day 7')} "
+    "8a": f"{P('Part 1 targeted every observed hourly urine output', 'Part 2 targeted recovery at day 7: alive at day 7')} "
           "(Methods: Forecast targets; time horizons 1–120 hours and day 7; KDIGO-based thresholds; rationale in "
           "the Introduction)",
     "8b": "Not applicable: outcomes were derived algorithmically from recorded laboratory values, urine output, "
@@ -96,7 +96,7 @@ S = {
     "9a": f"{P('linear regression on the predictors of the companion study', 'full tabular feature set (49 features')} "
           "(Methods: predictors taken from the companion study's models; all routinely recorded variables for "
           "TabPFN; t0-alpha uses the hourly time series)",
-    "9b": f"{P('full tabular feature set (49 features', 'forecast hourly urine output and creatinine jointly from the 72-hour context')} "
+    "9b": f"{P('full tabular feature set (49 features', 'forecast hourly urine output and creatinine jointly from a 72-hour context')} "
           "(predictors and time of measurement: up to the 48-hour landmark); Supplementary Code S1 and S5 (exact "
           "definitions)",
     "9c": "Not applicable (objective measurements)",
@@ -105,14 +105,14 @@ S = {
     "11": f"{P('Forecasts were verified only against observed values')} (Methods: Missing data, sample size and "
           "reporting: no imputation of outcomes, excluded verification pairs, native handling by TabPFN and t0-alpha, "
           "median imputation in regression models, patients without assessable day-7 endpoint)",
-    "12a": f"{P('MIMIC-IV patients admitted before 2017 formed the development set', 'For transfer, EMOS was refitted on all MIMIC-IV patients', 'development-set forecasts of the regression models were out-of-fold')} "
+    "12a": f"{P('MIMIC-IV patients admitted before 2017 formed the development set', 'For transfer, all models were refitted on all MIMIC-IV patients', 'Development-set forecasts of the regression models were out-of-fold')} "
            "(temporal split; external validation; out-of-fold development forecasts; small-site experiment)",
     "12b": f"{P('Creatinine was modelled as log-normal', 'where r is the logarithm of the day-7 creatinine')} "
            "(log and square-root transformations; standardisation in regression models: Supplementary Code S5)",
     "12c": f"{P('EMOS fits a parametric predictive distribution', 'A multi-model EMOS fitted the location')} "
            "(Methods Part 1 and Part 2: EMOS by minimum CRPS, members, TabPFN version 2.5 with default settings and "
            "no hyperparameter tuning, 5-fold cross-validation for out-of-fold forecasts)",
-    "12d": f"{P('per-hospital relative changes in the quantile score were tested', 'To mimic a small hospital')} "
+    "12d": f"{P('Part 1 CIs were additionally computed b', 'To mimic a small hospital')} "
            "(heterogeneity across eICU hospitals quantified per hospital; small-site refitting)",
     "12e": f"{P('Forecast distributions were scored with proper scores', 'Clinical usefulness was assessed by decision-curve analysis')} "
            "(quantile score, CRPS, interval coverage, quantile calibration, AUROC, Brier score, calibration intercept "
@@ -123,46 +123,44 @@ S = {
     "13": "Not applicable: no class imbalance methods were used.",
     "14": f"No fairness-specific methods were applied. Calibration and discrimination were described by sex, age group and "
           f"ethnicity ({P('Performance was described by sex, age group')}); the forecast route remained calibrated by "
-          f"sex, unlike the logistic reference ({P('The logistic reference, which does not include sex')}).",
-    "15": f"{P('the probability of recovery was decomposed', 'The net benefit at a threshold probability')} (output: "
+          f"sex, unlike the logistic reference ({P('the logistic reference, which does not include sex')}).",
+    "15": f"{P('its probability was decomposed', 'Differences in net benefit were estimated at pt')} (output: "
           "predictive distributions and probabilities of recovery; no fixed classification threshold; decision "
           "curves across threshold probabilities)",
-    "16": f"{P('(MIMIC-IV only) and otherwise the lowest value', '(ICU and ward values in MIMIC-IV; ICU values in eICU)', 'had a lower creatinine ratio at the landmark')} "
+    "16": f"{P('(MIMIC-IV only) and otherwise the lowest value', '(60% from the ward) and 21 hours')} "
           "(differences in baseline definition, creatinine sources, setting and case mix); Table 1",
     "17": f"{P('the original projects were approved by the institutional review boards')} (Methods: approval of the "
           "original projects, waiver of informed consent, credentialed access)",
-    "18a": f"{P('Funding sources and acknowledgements to be completed')} (Acknowledgements) [to be completed by the "
-           "authors]",
+    "18a": f"{P('This work received no funding')} (Acknowledgements: none; no funding)",
     "18b": f"{P('The authors declare no competing interests')} (Competing interests) [to be confirmed by the authors]",
-    "18c": f"{P('No study protocol was prepared')} (no protocol)",
+    "18c": f"{P('No study protocol was written and the study was not registered')} (no protocol)",
     "18d": f"{P('the study was not registered')} (not registered)",
     "18e": f"{P('are available from PhysioNet to credentialed users')} (Data availability)",
     "18f": f"{P('The complete analysis code, from cohort construction')} (Code availability; Supplementary Code S1–S6)",
-    "19": f"{P('patients and the public were not involved')} (no patient or public involvement)",
+    "19": f"{P('Patients and the public were not involved')} (no patient or public involvement)",
     "20a": f"{P('still had AKI in the ICU at the landmark')} (Results: Study population; numbers with and without "
            "recovery); Figure 1",
     "20b": f"{P('Characteristics of the study cohorts at the 48-hour landmark')} (Table 1, separately for MIMIC-IV "
            "development, MIMIC-IV test and eICU; key dates in the Methods)",
     "20c": f"{P('Characteristics of the study cohorts at the 48-hour landmark')} (Table 1: development and both "
            "evaluation cohorts side by side); Supplementary Figure S1",
-    "21": f"{P('For the cr7 endpoint (')} (Results); Tables 2–4 and their footnotes (numbers of patients, "
+    "21": f"{P('the endpoint was assessable in')} (Results); Tables 2–5 and their footnotes (numbers of patients, "
           "observations and recovered patients per analysis)",
     "22": "Supplementary Table S2 (fitted EMOS coefficients); Supplementary Code S3–S5 (complete code to refit all "
           "models). TabPFN and t0-alpha are publicly released models used without modification.",
-    "23a": f"Tables 2–4; Figures 2–6; Supplementary Tables S1, S3–S5 (all with 95% CIs); subgroups by sex, age group and "
-           f"ethnicity: {P('Results were consistent across sex, age group and ethnicity')} (Results), Supplementary "
+    "23a": f"Tables 2–5; Figures 2–6; Supplementary Tables S1, S3–S5, S8–S10 (all with 95% CIs); subgroups by sex, age group and "
+           f"ethnicity: {P('In every subgroup of sex, age group and ethnicity')} (Results), Supplementary "
            f"Figure S3 and Supplementary Tables S6–S7 (AUROC with 95% CI, calibration, coverage).",
-    "23b": f"{P('Across hospitals with at least 20 patients', 'eICU hospitals with at least 30 patients')} (per-hospital "
+    "23b": f"{P('Applied unchanged to 5,030 eICU patients in 123 hospitals', 'eICU hospitals with at least 30 patients')} (per-hospital "
            "results in eICU); Figure 3",
-    "24": f"{P('Local refitting did not improve on the transferred model')} (Results); Table 3; Figure 3",
-    "25": f"{P('In this two-database study of')} (Discussion); fairness: consistent calibration across sex, age and "
-          f"ethnicity ({P('consistent calibration across sex, age and ethnicity')}).",
+    "24": f"{P('local refitting did not improve on the transferred model')} (Results); Table 3; Figure 3",
+    "25": f"{P('In this exploratory two-database study of')} (Discussion: principal findings, including that simple regression on recent observations matched post-processed foundation-model forecasts).",
     "26": f"{P('This study has limitations.')} (Discussion: limitations)",
     "27a": f"Partly: {P('Forecasts were verified only against observed values')} (handling of missing inputs during "
            "development). Handling of poor-quality or unavailable inputs at implementation is not described.",
     "27b": f"Partly: {P('act at their own threshold')} (users act at their own threshold). The level of user "
            "interaction and expertise required for implementation is not specified (methodological study).",
-    "27c": f"{P('Future work should test the approach')} (Discussion, last paragraph)",
+    "27c": f"{P('Future work should test these findings')} (Discussion, last paragraph)",
 }
 
 
@@ -193,8 +191,8 @@ for row in t.rows:
 assert not MISSING, MISSING
 assert done == set(S) == set(items), (set(items) - set(S), set(S) - set(items))
 d.paragraphs[0].insert_paragraph_before(
-    "TRIPOD+AI checklist — Weather-forecasting post-processing calibrates foundation-model forecasts of kidney "
-    "function across 124 hospitals: a retrospective cohort study. Page numbers refer to the submitted manuscript.")
+    "TRIPOD+AI checklist — Weather-style post-processing of zero-shot forecasts of kidney function after acute "
+    "kidney injury: a retrospective multicentre cohort study. Page numbers refer to the submitted manuscript.")
 d.save(OUT1)
 
 # ---- TRIPOD+AI for Abstracts ---------------------------------------------------------------------------------------
@@ -205,13 +203,13 @@ abs_words = len(paras[paras.index("Abstract") + 1].split())
 ABS = [
     ("Title", "1", "Identify the study as developing or evaluating the performance of a multivariable prediction "
      "model, the target population, and the outcome to be predicted",
-     "Forecasts of kidney function and the setting (124 hospitals) are named; the target population (critically ill "
-     "adults with persisting AKI) is given in the abstract"),
+     "Forecasts of kidney function after AKI and the design (retrospective multicentre cohort) are named; the target "
+     "population (critically ill adults with persisting AKI) is given in the abstract"),
     ("Background", "2", "Provide a brief explanation of the healthcare context and rationale for developing or "
      "evaluating the performance of all models",
-     "Yes (single-risk prognosis; foundation models used zero-shot without checking calibration)"),
+     "Yes (post-processing in weather forecasting; foundation models used zero-shot without checking calibration)"),
     ("Objectives", "3", "Specify the study objectives, including whether the study describes model development, "
-     "evaluation, or both", "Yes (application and evaluation of EMOS post-processing; development and external "
+     "evaluation, or both", "Yes (evaluation of raw and EMOS post-processed forecasts against simple benchmarks; development and external "
      "evaluation)"),
     ("Methods", "4", "Describe the sources of data", "Yes (MIMIC-IV and 123 eICU hospitals)"),
     ("Methods", "5", "Describe the eligibility criteria and setting where the data were collected",
@@ -223,7 +221,7 @@ ABS = [
      "validation", "Model type given (foundation-model forecasts post-processed by EMOS; directly trained classifier); "
      "temporal split and out-of-fold fitting in the main text only"),
     ("Methods", "8", "Specify the measures used to assess model performance (eg, discrimination, calibration, clinical "
-     "utility)", "Yes (interval coverage, AUROC, net benefit)"),
+     "utility)", "Yes (interval coverage, AUROC)"),
     ("Results", "9", "Report the number of participants and outcome events",
      "Number of participants given (12,297); numbers of events in the main text only"),
     ("Results", "10", "Summarise the predictors in the final model",
@@ -231,7 +229,7 @@ ABS = [
     ("Results", "11", "Report model performance estimates (with confidence intervals)",
      "Estimates given (coverage, AUROC); confidence intervals in the main text only (word limit)"),
     ("Discussion", "12", "Give an overall interpretation of the main results",
-     "Yes (calibrated, transferable post-processing; one forecast for several recovery thresholds)"),
+     "Yes (post-processing calibrates forecasts, but most of the gain comes from recent observations; one forecast for several recovery thresholds)"),
     ("Registration", "13", "Give the registration number and name of the registry or repository",
      "Not applicable: study not registered (stated in the Methods)"),
 ]
@@ -245,7 +243,7 @@ st.font.name, st.font.size = "Arial", Pt(9)
 r = a.add_paragraph().add_run("TRIPOD+AI for Abstracts checklist")
 r.bold, r.font.size = True, Pt(13)
 a.add_paragraph("From: Collins GS, Moons KGM, Dhiman P, et al. BMJ 2024;385:e078378 (table 3). "
-                f"doi:10.1136/bmj-2023-078378. Abstract on page {pg('Clinical prediction models usually reduce prognosis')} "
+                f"doi:10.1136/bmj-2023-078378. Abstract on page {pg('Weather forecasting turns raw model output into calibrated')} "
                 f"of the manuscript ({abs_words} words; journal limit 150, unstructured).")
 tb = a.add_table(rows=1, cols=4)
 tb.style = "Table Grid"

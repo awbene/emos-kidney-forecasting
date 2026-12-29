@@ -22,10 +22,10 @@ for tag, name in (("_all", "mimic"), ("_all_eicu", "eicu")):
     out[f"flow_{name}"] = {x["step"]: x["n"] for x in json.load(open(R / f"flow{tag}.json"))["flow"]}
 out["table1"] = recs(pd.read_csv(R / "emos_table1.csv"))
 # Part 1: MIMIC-IV temporal test
-out["p1_mimic"] = recs(pd.read_csv(R / "emos_pilot_scores_all.csv"))
-out["p1_mimic_lead"] = recs(pd.read_csv(R / "emos_pilot_by_lead_all.csv"))
-out["p1_mimic_calib"] = recs(pd.read_csv(R / "emos_pilot_calibration_all.csv"))
-out["p1_coefs"] = json.load(open(R / "emos_pilot_coefs_all.json"))
+out["p1_mimic"] = recs(pd.read_csv(R / "emos_part1_scores_all.csv"))
+out["p1_mimic_lead"] = recs(pd.read_csv(R / "emos_part1_by_lead_all.csv"))
+out["p1_mimic_calib"] = recs(pd.read_csv(R / "emos_part1_calibration_all.csv"))
+out["p1_coefs"] = json.load(open(R / "emos_part1_coefs_all.json"))
 # Part 1: eICU transfer, per hospital, small sites
 out["p1_eicu"] = recs(pd.read_csv(R / "emos_transfer_eicu.csv"))
 s = pd.read_csv(R / "emos_transfer_sites_eicu.csv")
@@ -53,7 +53,7 @@ out["p2_hosp"] = dict(n=int(len(h)), patients=int(h.n.sum()), med_direct=float(h
 # hurdle-model AUROC from the logs
 for tag, name in (("_all", "mimic"), ("_all_eicu", "eicu")):
     for line in open(HERE.parent / "logs" / f"cr7_forecast{tag}.log"):
-        if line.startswith("hurdle model"):
+        if line.startswith("hurdle model P(death or KRT by day 7), TabPFN"):
             out[f"p2_hurdle_{name}"] = float(line.strip().split()[-1])
 # decision curves (14_decision_curves.py)
 out["dca"] = recs(pd.read_csv(R / "dca_differences.csv"))
@@ -79,5 +79,21 @@ for line in open(HERE.parent / "logs" / "emos_transfer_eicu.log"):
 # subgroups (15_subgroups.py)
 out["sub2"] = recs(pd.read_csv(R / "subgroups_part2.csv"))
 out["sub1"] = recs(pd.read_csv(R / "subgroups_part1.csv"))
+# revision analyses (16-18)
+out["rev1"] = recs(pd.read_csv(R / "rev1_scores.csv"))
+out["rev1_lead"] = recs(pd.read_csv(R / "rev1_by_lead.csv"))
+out["rev1_extra"] = json.load(open(R / "rev1_extra.json"))
+out["rev1_fm"] = recs(pd.read_csv(R / "rev1_fm_sensitivity.csv"))
+out["rev2"] = json.load(open(R / "rev2_part2.json"))
+out["rev2_auc"] = recs(pd.read_csv(R / "rev2_part2_auroc.csv"))
+hh = h.assign(dc=h.citl_forecast, dd=h.citl_direct)
+out["p2_hosp"].update(citl_fc_med=float(hh.dc.median()), citl_fc_iqr=[float(hh.dc.quantile(.25)), float(hh.dc.quantile(.75))],
+                      citl_dir_med=float(hh.dd.median()), citl_dir_iqr=[float(hh.dd.quantile(.25)), float(hh.dd.quantile(.75))])
+for line in open(HERE.parent / "logs" / "cr7_forecast_all.log"):
+    if line.startswith("hurdle model logistic"):
+        out["p2_hurdle_lr_mimic"] = float(line.strip().split()[-1])
+for line in open(HERE.parent / "logs" / "cr7_forecast_all_eicu.log"):
+    if line.startswith("hurdle model logistic"):
+        out["p2_hurdle_lr_eicu"] = float(line.strip().split()[-1])
 (HERE / "numbers.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
 print("numbers.json written:", len(out), "blocks")

@@ -1,5 +1,5 @@
 """
-Shared EMOS code for 09_emos_pilot.py and 10_emos_transfer.py: verification pairs, CRPS, EMOS fitting, quantiles.
+Shared EMOS code for 09_emos_part1.py and 10_emos_transfer.py: verification pairs, CRPS, EMOS fitting, quantiles.
 
 Model scales: creatinine log(y) ~ Normal (log-normal); urine sqrt(y) ~ Normal left-censored at 0 (point mass = anuria).
   mu    = a0 + a1*m + a2*lead + a3*lead*m (+ a4*p)    m = t0 median, p = persistence (model scale), lead = h/120
