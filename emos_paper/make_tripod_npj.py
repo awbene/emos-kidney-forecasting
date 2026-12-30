@@ -66,13 +66,13 @@ S = {
     "3a": f"{P('affects more than half of critically ill adults', 'Most prognostic models for AKI reduce')} "
           "(Introduction, paragraphs 1–3: prognostic context, limitations of single-endpoint models, rationale for "
           "post-processing foundation-model forecasts)",
-    "3b": f"{P('Whether kidney function recovers in the first days', 'act at their own threshold')} (Introduction, "
+    "3b": f"{P('Whether kidney function recovers in the first days', 'act at its own threshold')} (Introduction, "
           "paragraph 1: critically ill adults with persisting AKI, decisions on fluids, drugs, KRT and nephrology "
           "follow-up; Discussion: intended users are intensivists and nephrologists). The study is a methodological "
           "evaluation; the place in the care pathway is not specified further.",
     "3c": f"Not described in the Introduction. Performance by sex, age group and ethnicity is reported "
           f"({P('In every subgroup of sex, age group and ethnicity')}; Supplementary Figure S3, Tables S6–S7) "
-          f"and its limits are discussed ({P('subgroup analyses were descriptive with combined ethnicity groups')}).",
+          f"and its limits are discussed ({P('subgroup analyses were descriptive')}).",
     "4": f"{P('We asked three questions')} (Introduction, last paragraph: value of raw foundation-model forecasts, "
          "post-processing against simple benchmarks and transfer, and a forecast route against direct classification)",
     "5a": f"{P('We used MIMIC-IV version 3.1', 'MIMIC-IV patients admitted before 2017 formed the development set')} "
@@ -97,10 +97,10 @@ S = {
     "8b": "Not applicable: outcomes were derived algorithmically from recorded laboratory values, urine output, "
           "death and KRT; no subjective assessment.",
     "8c": "Not applicable: algorithmic outcome assessment (no assessors to blind).",
-    "9a": f"{P('linear regression on the predictors of the companion study', 'full tabular feature set (49 features')} "
+    "9a": f"{P('linear regression on the predictors of the companion study', 'full tabular feature set of 49 features')} "
           "(Methods: predictors taken from the companion study's models; all routinely recorded variables for "
           "TabPFN; t0-alpha uses the hourly time series)",
-    "9b": f"{P('full tabular feature set (49 features', 'forecast hourly urine output and creatinine jointly from a 72-hour context')} "
+    "9b": f"{P('full tabular feature set of 49 features', 'forecast hourly urine output and creatinine jointly from a 72-hour context')} "
           "(predictors and time of measurement: up to the 48-hour landmark); Supplementary Code S1 and S5 (exact "
           "definitions)",
     "9c": "Not applicable (objective measurements)",
@@ -113,22 +113,22 @@ S = {
            "(temporal split; external validation; out-of-fold development forecasts; small-site experiment)",
     "12b": f"{P('Creatinine was modelled as log-normal', 'where r is the logarithm of the day-7 creatinine')} "
            "(log and square-root transformations; standardisation in regression models: Supplementary Code S5)",
-    "12c": f"{P('EMOS fits a parametric predictive distribution', 'A multi-model EMOS fitted the location')} "
+    "12c": f"{P('EMOS fits a parametric predictive distribution', 'A multi-model EMOS combined four forecasters')} "
            "(Methods Part 1 and Part 2: EMOS by minimum CRPS, members, TabPFN version 2.5 with default settings and "
            "no hyperparameter tuning, 5-fold cross-validation for out-of-fold forecasts)",
-    "12d": f"{P('Part 1 CIs were additionally computed b', 'To mimic a small hospital')} "
+    "12d": f"{P('Part 1 CIs also resampled hospitals', 'To mimic a small hospital')} "
            "(heterogeneity across eICU hospitals quantified per hospital; small-site refitting)",
     "12e": f"{P('Forecast distributions were scored with proper scores', 'Clinical usefulness was assessed by decision-curve analysis')} "
            "(quantile score, CRPS, interval coverage, quantile calibration, AUROC, Brier score, calibration intercept "
            "and slope, decile calibration plots, decision curves and relative economic value, with rationale)",
     "12f": f"{P('To mimic a small hospital')} (model updating: two locally refitted intercepts or local-only EMOS)",
-    "12g": f"{P('The complete analysis code, from cohort construction')} (Code availability); EMOS formulas in the "
-           "Methods; fitted coefficients in Supplementary Table S2",
+    "12g": f"{P('The complete analysis code, from cohort construction')} (Code availability); EMOS formulas in the Methods and Supplementary Methods; "
+           "fitted coefficients in Supplementary Table S2",
     "13": "Not applicable: no class imbalance methods were used.",
     "14": f"No fairness-specific methods were applied. Calibration and discrimination were described by sex, age group and "
           f"ethnicity ({P('Performance was described by sex, age group')}); the forecast route remained calibrated by "
           f"sex, unlike the logistic reference ({P('the logistic reference, which does not include sex')}).",
-    "15": f"{P('its probability was decomposed', 'Differences in net benefit were estimated at pt')} (output: "
+    "15": f"{P('its probability was decomposed', 'differences were estimated at pt')} (output: "
           "predictive distributions and probabilities of recovery; no fixed classification threshold; decision "
           "curves across threshold probabilities)",
     "16": f"{P('(MIMIC-IV only) and otherwise the lowest value', '(60% from the ward) and 21 hours')} "
@@ -155,14 +155,14 @@ S = {
     "23a": f"Tables 2–5; Figures 2–6; Supplementary Tables S1, S3–S5, S8–S10 (all with 95% CIs); subgroups by sex, age group and "
            f"ethnicity: {P('In every subgroup of sex, age group and ethnicity')} (Results), Supplementary "
            f"Figure S3 and Supplementary Tables S6–S7 (AUROC with 95% CI, calibration, coverage).",
-    "23b": f"{P('Applied unchanged to 5,030 eICU patients in 123 hospitals', 'eICU hospitals with at least 30 patients')} (per-hospital "
+    "23b": f"{P('Applied unchanged to 5,030 eICU patients in 123 hospitals', 'hospitals with at least 30 patients')} (per-hospital "
            "results in eICU); Figure 3",
     "24": f"{P('local refitting did not improve on the transferred model')} (Results); Table 3; Figure 3",
-    "25": f"{P('In this exploratory two-database study of')} (Discussion: principal findings, including that simple regression on recent observations matched post-processed foundation-model forecasts).",
+    "25": f"{P('In this exploratory study of')} (Discussion: principal findings, including that simple regression on recent observations matched post-processed foundation-model forecasts).",
     "26": f"{P('This study has limitations.')} (Discussion: limitations)",
     "27a": f"Partly: {P('Forecasts were verified only against observed values')} (handling of missing inputs during "
            "development). Handling of poor-quality or unavailable inputs at implementation is not described.",
-    "27b": f"Partly: {P('act at their own threshold')} (users act at their own threshold). The level of user "
+    "27b": f"Partly: {P('act at its own threshold')} (users act at their own threshold). The level of user "
            "interaction and expertise required for implementation is not specified (methodological study).",
     "27c": f"{P('Future work should test these findings')} (Discussion, last paragraph)",
 }
@@ -170,7 +170,7 @@ S = {
 if BMC:   # BMC section names and Additional file 1 instead of the npj headings
     for k, v in S.items():
         v = v.replace("(Introduction", "(Background").replace("in the Introduction", "in the Background")
-        v = v.replace("Introduction, paragraph", "Background, paragraph").replace("Supplementary ", "Additional file 1: ")
+        v = v.replace("Introduction, paragraph", "Background, paragraph").replace("Supplementary Methods", "Additional file 1").replace("Supplementary ", "Additional file 1: ")
         v = v.replace("(Code availability", "(Availability of data and materials").replace("(Data availability)", "(Availability of data and materials)")
         v = v.replace("(Acknowledgements: none; no funding)", "(Declarations: Funding; Acknowledgements)")
         S[k] = v

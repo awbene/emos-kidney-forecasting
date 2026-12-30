@@ -58,7 +58,8 @@ ch.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 160 }
 ch.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 360 },
   children: [new TextRun({ text: `${TITLE} — ${today}`, italics: true, size: 22, font: FONT })] }));
 ch.push(H1("Contents"));
-for (const t of ["Supplementary Figure S1. Histograms of continuous variables (distribution assessment)",
+for (const t of ["Supplementary Methods. Details of cohort definitions, models, evaluation and software",
+  "Supplementary Figure S1. Histograms of continuous variables (distribution assessment)",
   "Supplementary Table S1. Part 1: quantile score by lead time (MIMIC-IV temporal test)",
   "Supplementary Table S2. Part 1: fitted EMOS coefficients",
   "Supplementary Table S3. Part 1: quantile calibration (MIMIC-IV temporal test)",
@@ -75,6 +76,19 @@ for (const t of ["Supplementary Figure S1. Histograms of continuous variables (d
   "Supplementary Table S9. Part 1: calibration and skill across eICU hospitals",
   "Supplementary Table S10. Part 1: alternative creatinine input and a second foundation model (Chronos-2)",
   "Code S1–S7. Complete, commented analysis code, in the order of the Results"]) ch.push(P("• " + t));
+
+// ---- Supplementary Methods (detail moved from the main text) ----
+ch.push(new Paragraph({ children: [new PageBreak()] }));
+ch.push(H1("Supplementary Methods"));
+for (const [h, t] of [
+  ["Cohort and baseline", "Body weight was needed to express urine output in ml/kg/h; patients with missing weight or weight <30 or >300 kg were excluded. Baseline creatinine was the lowest value 7–365 days before hospital admission (MIMIC-IV only), otherwise the lowest value from hospital admission to AKI onset; if no value preceded onset, the first available value was used (in eICU, the first ICU value). Urine-output coverage was the share of hours from AKI onset to the landmark with a charted urine value. The development/test split in MIMIC-IV used the anchor year groups (before 2017 vs 2017 or later). Because the last available creatinine may precede day 7, its timing is reported in the Results."],
+  ["Foundation-model forecasts", "t0-alpha (package tfc-t0 version 0.6.1, patch size 32) natively emits the 10th, 25th, 50th, 75th and 90th percentiles; the package extrapolated the 5th and 95th percentiles with exponential tails pinned through the two outermost native levels. Creatinine entered as an hourly series in which unmeasured hours were missing. In the sensitivity analysis, creatinine was carried forward hourly from each measurement (missing only before the first value). Chronos-2 (chronos-forecasting 3.0.0, model amazon/chronos-2) was run multivariately with the same past covariates, context and horizon."],
+  ["EMOS specifications", "EMOS1: location = a + b·(t0-alpha median) + c·lead + d·(median × lead); log-spread = e + f·log(t0-alpha 80% interval width) + g·lead. EMOS2 adds the persistence value to the location. Persistence-only EMOS: location from persistence, lead time and their interaction; log-spread from lead time. Simple regression: urine output on the 6-hour and 24-hour means before the landmark, creatinine on the last value and the last value measured at least 24 hours before the landmark, each with lead-time interactions, with the same distributional families. Quantile recalibration: within each lead-time block (1–6, 7–12, 13–24, 25–48, 49–72 and 73–120 hours), each requested quantile level was replaced by the corresponding empirical quantile of the development-set PIT values (randomised at zero for urine output)."],
+  ["Small-site experiment and KRT censoring", "Samples of 100 local patients were drawn only where at least 50 patients remained for testing. The three options were the transferred model, the transferred model with locally refitted location and spread intercepts, and EMOS fitted on the local sample only. For KRT censoring, verification values at or after the first KRT start after the landmark (reprodICU procedure and extracorporeal tables) were removed and all models refitted."],
+  ["Part 2 predictors and models", "The linear regression forecaster used the predictors of the companion study's logistic model with urine features: KDIGO stage, creatinine at the landmark and its slope, baseline eGFR, age, urine output and oliguric hours 24–48 hours after onset, and the urine-output slope. The full tabular feature set (49 features) comprised urine-output blocks and oliguria counts, diuretic dose and response, fluid balance, vasopressor and inotrope hours, mean arterial pressure and laboratory values at the landmark. The multi-model EMOS log-spread was a linear function of the TabPFN and t0-alpha interval widths and the standard deviation of the four forecast medians. Penalised logistic regression used an L2 penalty with the penalty strength chosen by cross-validation."],
+  ["Evaluation details", "Bootstrap CIs used 1,000 samples for forecast scores and 2,000 for AUROC and net benefit; paired differences used the same samples. Inverse-probability weights for having a last creatinine on days 6–7 came from a logistic model on the reference and urine predictors. Net-benefit differences were estimated at threshold probabilities of 0.2, 0.3, 0.4 and 0.5. Verification data comprised a median of 61 (IQR 23–116) observed urine hours and 5 (2–8) creatinine values per MIMIC-IV patient; all creatinine values used for verification were serum, plasma or blood specimens."],
+  ["Software", "Python 3.11 with numpy 2.4, pandas 2.3, scipy 1.17, statsmodels 0.15, scikit-learn 1.7, tabpfn 6.2 (TabPFN 2.5 weights), tfc-t0 0.6.1 and chronos-forecasting 3.0.0; Word documents were generated with Node.js (docx 9.5). The complete code is provided below (Code S1–S7)."],
+]) { ch.push(H2(h)); ch.push(P(t)); }
 
 // ---- Figure S1 ----
 ch.push(new Paragraph({ children: [new PageBreak()] }));
