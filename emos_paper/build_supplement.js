@@ -1,5 +1,5 @@
-// Build the supplement (emos_kidney_forecasting_supplement.docx): supplementary figures/tables and the complete
-// analysis code. Run: NODE_PATH=./node_modules node build_supplement.js   (after python collect_numbers.py)
+// Build the supplement (emos_kidney_forecasting_supplement.docx): supplementary methods, figures and tables, and a
+// code availability section (the code itself is in the public repository). Run: NODE_PATH=./node_modules node build_supplement.js   (after python collect_numbers.py)
 const fs = require("fs");
 const path = require("path");
 const {
@@ -45,16 +45,11 @@ function image(file, widthIn = 6.5) {
   return new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ type: "png", data: buf,
     transformation: { width: W, height: Math.round(W * h / w) } })] });
 }
-function code(file) {
-  const src = fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\t/g, "    ").split("\n");
-  return src.map((line) => new Paragraph({ spacing: { after: 0, line: 240 },
-    children: [new TextRun({ text: line.length ? line : " ", font: "Courier New", size: 20 })] }));
-}
 
 const today = new Date().toISOString().slice(0, 10);
 const ch = [];
 ch.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 160 },
-  children: [new TextRun({ text: BMC ? "Additional file 1: Supplementary figures, tables and statistical analysis code" : "Supplementary File: Statistical Analysis Code", bold: true, size: 32, font: FONT })] }));
+  children: [new TextRun({ text: BMC ? "Additional file 1: Supplementary methods, figures and tables" : "Supplementary Information", bold: true, size: 32, font: FONT })] }));
 ch.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 360 },
   children: [new TextRun({ text: `${TITLE} — ${today}`, italics: true, size: 22, font: FONT })] }));
 ch.push(H1("Contents"));
@@ -75,7 +70,7 @@ for (const t of ["Supplementary Methods. Details of cohort definitions, models, 
   "Supplementary Table S8. Part 1: ablations without the foundation model, quantile recalibration and calibration of the tails",
   "Supplementary Table S9. Part 1: calibration and skill across eICU hospitals",
   "Supplementary Table S10. Part 1: alternative creatinine input and a second foundation model (Chronos-2)",
-  "Code S1–S7. Complete, commented analysis code, in the order of the Results"]) ch.push(P("• " + t));
+  "Code availability. Public code repository and the scripts behind each result (Code S1–S7)"]) ch.push(P("• " + t));
 
 // ---- Supplementary Methods (detail moved from the main text) ----
 ch.push(new Paragraph({ children: [new PageBreak()] }));
@@ -254,16 +249,17 @@ const CODE = [
     "16_part1_revision.py fits the models without the foundation model, quantile recalibration, PIT and rank histograms, calibration by lead time and hospital, hospital-clustered bootstrap CIs, KRT censoring and the specimen check. 18_fm_sensitivity.py reruns t0-alpha with carried-forward creatinine and Chronos-2 (GPU) and scores them raw and after EMOS. 17_part2_revision.py reports status at the landmark, the subgroup at or above 1.5× baseline, timing of the day-7 creatinine with inverse-probability weighting, baseline source and net benefit versus the persistence route. 19_flow_figure.py draws the flow diagram. Outputs: results/rev1_*, results/rev2_*, figures/emos_figureS*.png.",
     ["16_part1_revision.py", "17_part2_revision.py", "18_fm_sensitivity.py", "19_flow_figure.py"]],
 ];
+// The code itself is in the public repository; the supplement lists which script produces which result.
+ch.push(new Paragraph({ children: [new PageBreak()] }));
+ch.push(H1("Code availability"));
+ch.push(P("The complete, commented analysis code is available at https://github.com/awbene/emos-kidney-forecasting (archived on Zenodo, doi:10.5281/zenodo.25836189). Python 3.11; key libraries: pandas, numpy, polars, scipy, statsmodels, scikit-learn, matplotlib, seaborn, tabpfn, torch, t0 (t0-alpha), joblib. Only aggregate results leave the analysis computer. The scripts, in the order of the Results:"));
 for (const [title, desc, files] of CODE) {
-  ch.push(new Paragraph({ children: [new PageBreak()] }));
-  ch.push(H1(title));
-  ch.push(P(desc));
-  ch.push(P("Python 3.11; key libraries: pandas, numpy, polars, scipy, statsmodels, scikit-learn, matplotlib, seaborn, tabpfn, torch, t0 (t0-alpha), joblib. Only aggregate results leave the analysis computer; patient-level files are kept locally in line with the PhysioNet data use agreement.", { italics: true, size: 20 }));
-  for (const fl of files) { ch.push(H2(fl)); ch.push(...code(fl)); }
+  ch.push(H2(title));
+  ch.push(P(`${desc} Files: ${files.join(", ")}.`));
 }
 
 const doc = new Document({
-  title: "Supplementary File: Statistical Analysis Code",
+  title: "Supplementary Information",
   styles: { default: { document: { run: { font: FONT, size: 22 } } },
     paragraphStyles: [
       { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true, run: { size: 32, bold: true, font: FONT } },

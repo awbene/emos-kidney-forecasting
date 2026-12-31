@@ -89,7 +89,7 @@ S = {
           "(treatments before the landmark used as covariates or predictors; KRT after the landmark part of the "
           "outcome; treatments after the landmark not modelled)",
     "7": f"{P('both harmonised with reprodICU', 'Forecasts were verified only against observed values')} "
-         "(harmonisation with reprodICU; verification on observed values only); Supplementary Code S1 (plausibility "
+         "(harmonisation with reprodICU; verification on observed values only); public code, script S1 (plausibility "
          "filters, identical processing for all patients). Quality checks by sociodemographic group were not done.",
     "8a": f"{P('Part 1 targeted every observed hourly urine output', 'Part 2 targeted recovery at day 7: alive at day 7')} "
           "(Methods: Forecast targets; time horizons 1–120 hours and day 7; KDIGO-based thresholds; rationale in "
@@ -101,7 +101,7 @@ S = {
           "(Methods: predictors taken from the companion study's models; all routinely recorded variables for "
           "TabPFN; t0-alpha uses the hourly time series)",
     "9b": f"{P('full tabular feature set of 49 features', 'forecast hourly urine output and creatinine jointly from a 72-hour context')} "
-          "(predictors and time of measurement: up to the 48-hour landmark); Supplementary Code S1 and S5 (exact "
+          "(predictors and time of measurement: up to the 48-hour landmark); public code, scripts S1 and S5 (exact "
           "definitions)",
     "9c": "Not applicable (objective measurements)",
     "10": f"{P('No formal sample size calculation was performed')} (Methods: Missing data, sample size and reporting; "
@@ -112,7 +112,7 @@ S = {
     "12a": f"{P('MIMIC-IV patients admitted before 2017 formed the development set', 'For transfer, all models were refitted on all MIMIC-IV patients', 'Development-set forecasts of the regression models were out-of-fold')} "
            "(temporal split; external validation; out-of-fold development forecasts; small-site experiment)",
     "12b": f"{P('Creatinine was modelled as log-normal', 'where r is the logarithm of the day-7 creatinine')} "
-           "(log and square-root transformations; standardisation in regression models: Supplementary Code S5)",
+           "(log and square-root transformations; standardisation in regression models: public code, script S5)",
     "12c": f"{P('EMOS fits a parametric predictive distribution', 'A multi-model EMOS combined four forecasters')} "
            "(Methods Part 1 and Part 2: EMOS by minimum CRPS, members, TabPFN version 2.5 with default settings and "
            "no hyperparameter tuning, 5-fold cross-validation for out-of-fold forecasts)",
@@ -136,11 +136,11 @@ S = {
     "17": f"{P('the original projects were approved by the institutional review boards')} (Methods: approval of the "
           "original projects, waiver of informed consent, credentialed access)",
     "18a": f"{P('This work received no funding')} (Acknowledgements: none; no funding)",
-    "18b": f"{P('they have no competing interests')} (Competing interests: none)",
+    "18b": f"{P('they have no competing interests' if BMC else 'The authors declare no competing interests')} (Competing interests: none)",
     "18c": f"{P('No study protocol was written and the study was not registered')} (no protocol)",
     "18d": f"{P('the study was not registered')} (not registered)",
     "18e": f"{P('to credentialed users who complete the required training')} (Data availability)",
-    "18f": f"{P('The complete analysis code, from cohort construction')} (Code availability; Supplementary Code S1–S7)",
+    "18f": f"{P('The complete analysis code, from cohort construction')} (Code availability; GitHub/Zenodo repository, scripts S1–S7)",
     "19": f"{P('Patients and the public were not involved')} (no patient or public involvement)",
     "20a": f"{P('still had AKI in the ICU at the landmark')} (Results: Study population; numbers with and without "
            "recovery); Figure 1",
@@ -150,7 +150,7 @@ S = {
            "evaluation cohorts side by side); Supplementary Figure S1",
     "21": f"{P('of eICU patients had recovered')} (Results); Tables 2–5 and their footnotes (numbers of patients, "
           "observations and recovered patients per analysis)",
-    "22": "Supplementary Table S2 (fitted EMOS coefficients); Supplementary Code S3–S5 (complete code to refit all "
+    "22": "Supplementary Table S2 (fitted EMOS coefficients); public code, scripts S3–S5 (complete code to refit all "
           "models). TabPFN and t0-alpha are publicly released models used without modification.",
     "23a": f"Tables 2–5; Figures 2–6; Supplementary Tables S1, S3–S5, S8–S10 (all with 95% CIs); subgroups by sex, age group and "
            f"ethnicity: {P('In every subgroup of sex, age group and ethnicity')} (Results), Supplementary "
