@@ -322,7 +322,7 @@ if (NPJ) {
     ["Availability of data and materials", "MIMIC-IV (version 3.1) and eICU-CRD (version 2.0) are available from PhysioNet (https://physionet.org) to credentialed users who complete the required training and sign the data use agreement. The authors do not share patient-level data. Aggregate results are provided in Additional file 1. The complete analysis code, from cohort construction to the manuscript numbers, is provided in Additional file 1 and at https://github.com/awbene/emos-kidney-forecasting (archived on Zenodo, doi:10.5281/zenodo.25836189). t0-alpha, Chronos-2 and TabPFN were used as publicly released."],
     ["Competing interests", "The authors declare that they have no competing interests."],
     ["Funding", "Not applicable. This work received no funding."],
-    ["Authors' contributions", "[Draft, to be confirmed] BM: conceptualisation, data curation, formal analysis, software, methodology, writing – original draft. NZ: methodology, validation, writing – original draft. OR and DP: supervision, writing – review and editing. SE: conceptualisation, supervision, writing – original draft. All authors read and approved the final manuscript."],
+    ["Authors' contributions", "BM: conceptualisation, data curation, formal analysis, software, methodology, writing – original draft, writing – review and editing. NZ: methodology, validation, writing – original draft, writing – review and editing. OR and DP: supervision, writing – review and editing. SE: conceptualisation, supervision, writing – original draft, writing – review and editing. All authors read and approved the final manuscript."],
     ["Acknowledgements", "Not applicable."],
   ];
   for (const [h, t] of D) { children.push(H2(h)); children.push(P(t, { align: AlignmentType.LEFT })); }
@@ -330,7 +330,7 @@ if (NPJ) {
 children.push(H1("Declarations"));
 children.push(P("Ethics approval and consent: Secondary analysis of de-identified public databases (MIMIC-IV, eICU-CRD) under PhysioNet credentialed access; no additional ethics approval or consent was required."));
 children.push(P("Data availability: MIMIC-IV and eICU-CRD are available from PhysioNet to credentialed users. No patient-level data are shared by the authors. Code: see supplement and https://github.com/awbene/emos-kidney-forecasting (archived on Zenodo, doi:10.5281/zenodo.25836189)."));
-children.push(P("Funding: This work received no funding. Competing interests: None. Acknowledgments: None. Author contributions (CRediT, draft to be confirmed): Conceptualization, B.M., S.E.; Data curation, Formal analysis and Software, B.M.; Methodology, B.M., N.Z.; Validation, N.Z.; Supervision, O.R., D.P., S.E.; Writing – original draft, B.M., N.Z., S.E.; Writing – review & editing, all authors. Use of AI tools: analysis code and the first draft were prepared with assistance from an AI coding assistant (Claude, Anthropic) and were checked by the authors."));
+children.push(P("Funding: This work received no funding. Competing interests: None. Acknowledgments: None. Author contributions (CRediT): Conceptualization, B.M., S.E.; Data curation, Formal analysis and Software, B.M.; Methodology, B.M., N.Z.; Validation, N.Z.; Supervision, O.R., D.P., S.E.; Writing – original draft, B.M., N.Z., S.E.; Writing – review & editing, all authors. Use of AI tools: analysis code and the first draft were prepared with assistance from an AI coding assistant (Claude, Anthropic) and were checked by the authors."));
 }
 
 // References
@@ -343,7 +343,7 @@ if (NPJ) {
   children.push(H1("Acknowledgements"));
   children.push(P("None. This work received no funding."));
   children.push(H1("Author contributions"));
-  children.push(P("[Draft, to be confirmed] B.M.: conceptualisation, data curation, formal analysis, software, methodology, writing – original draft. N.Z.: methodology, validation, writing – original draft. O.R. and D.P.: supervision, writing – review and editing. S.E.: conceptualisation, supervision, writing – original draft. All authors reviewed and approved the manuscript."));
+  children.push(P("B.M.: conceptualisation, data curation, formal analysis, software, methodology, writing – original draft, writing – review and editing. N.Z.: methodology, validation, writing – original draft, writing – review and editing. O.R. and D.P.: supervision, writing – review and editing. S.E.: conceptualisation, supervision, writing – original draft, writing – review and editing. All authors reviewed and approved the manuscript."));
   children.push(H1("Competing interests"));
   children.push(P("The authors declare no competing interests."));
 }
