@@ -12,3 +12,5 @@ statsmodels==0.15.0
 tabpfn==6.2.0
 tfc-t0==0.6.1
 torch==2.11.0  # CUDA 12.8 build used; a CUDA GPU is needed for TabPFN (scripts 11, 15 use device="cuda")
+# Optional, only for 18_fm_sensitivity.py (Chronos-2; e.g. in a separate virtual environment):
+# chronos-forecasting==3.0.0
