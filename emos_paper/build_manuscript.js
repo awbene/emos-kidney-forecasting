@@ -13,7 +13,7 @@ const N = JSON.parse(fs.readFileSync(path.join(HERE, "numbers.json"), "utf8"));
 const PM = JSON.parse(fs.readFileSync(path.join(HERE, "refs", "pubmed_refs.json"), "utf8"));
 
 // ------------------------------------------------------------------ references (numbered by first citation) ----
-const NP = " [Not indexed in PubMed; please verify]";
+const NP = "";   // non-PubMed references verified via Crossref/arXiv on 2026-12-31
 const REFS = {
   hoste: PM["26162677"], kellum_rev: PM["34267223"], kdigo: PM["22890468"], adqi: PM["28239173"],
   kellum_rec: PM["27635668"], kellum_uo: PM["25568178"], longterm: PM["40424522"], haredasht: PM["37161365"],
@@ -35,7 +35,7 @@ const REFS = {
   adler: "Adler C, Chang Y, Draxler F, Abdi S, Smyth P. Beyond accuracy: are time series foundation models well-calibrated? In: International Conference on Learning Representations (ICLR); 2026. arXiv:2510.16060." + NP,
   kuleshov: "Kuleshov V, Fenner N, Ermon S. Accurate uncertainties for deep learning using calibrated regression. In: Proceedings of the 35th International Conference on Machine Learning (ICML); 2018. arXiv:1807.00263." + NP,
   romano: "Romano Y, Patterson E, Candès EJ. Conformalized quantile regression. arXiv. 2019. arXiv:1905.03222." + NP,
-  reprodicu: "CUB-CORR. reprodICU: harmonisation of international intensive care databases. GitHub. Commit 1dfb0c2. Accessed December 7, 2026. https://github.com/CUB-CORR/reprodICU" + " [Software; no peer-reviewed publication identified]",
+  reprodicu: "CUB-CORR. reprodICU: harmonisation of international intensive care databases. GitHub. Commit 1dfb0c2. Accessed December 7, 2026. https://github.com/CUB-CORR/reprodICU",
 };
 const order = [];
 function cite(keys) {
@@ -311,7 +311,7 @@ if (NPJ) {
   children.push(H1("Data availability"));
   children.push(P("MIMIC-IV (version 3.1) and the eICU Collaborative Research Database are available from PhysioNet to credentialed users who complete the required training and sign the data use agreement. The authors do not share patient-level data. Aggregate results underlying the figures and tables are provided in the Supplementary Information."));
   children.push(H1("Code availability"));
-  children.push(P("The complete analysis code, from cohort construction to the manuscript numbers, is provided as Supplementary Code and at https://github.com/awbene/emos-kidney-forecasting (Zenodo DOI [to be added]). t0-alpha, Chronos-2 and TabPFN were used as publicly released."));
+  children.push(P("The complete analysis code, from cohort construction to the manuscript numbers, is provided as Supplementary Code and at https://github.com/awbene/emos-kidney-forecasting (archived on Zenodo, doi:10.5281/zenodo.25836189). t0-alpha, Chronos-2 and TabPFN were used as publicly released."));
 } else if (BMC) {
   children.push(H1("Abbreviations"));
   children.push(P("AKI: acute kidney injury; AUROC: area under the receiver operating characteristic curve; CI: confidence interval; CRPS: continuous ranked probability score; eGFR: estimated glomerular filtration rate; eICU-CRD: eICU Collaborative Research Database; EMOS: ensemble model output statistics; ICU: intensive care unit; IPW: inverse-probability weighting; IQR: interquartile range; KDIGO: Kidney Disease: Improving Global Outcomes; KRT: kidney replacement therapy; MAE: mean absolute error; MIMIC-IV: Medical Information Mart for Intensive Care IV; PIT: probability integral transform; QS: quantile score; SD: standard deviation; TRIPOD+AI: Transparent Reporting of a multivariable prediction model for Individual Prognosis Or Diagnosis, extension for artificial intelligence", { align: AlignmentType.LEFT }));
@@ -319,7 +319,7 @@ if (NPJ) {
   const D = [
     ["Ethics approval and consent to participate", "This study is a secondary analysis of the de-identified MIMIC-IV and eICU-CRD databases, accessed under PhysioNet credentialed access and data use agreements. The collection of MIMIC-IV was approved by the institutional review boards of the Beth Israel Deaconess Medical Center and the Massachusetts Institute of Technology, and that of eICU-CRD was exempt from institutional review board approval under the safe harbour de-identification of the Health Insurance Portability and Accountability Act; the requirement for informed consent was waived. No additional ethics approval or consent was required for this analysis."],
     ["Consent for publication", "Not applicable."],
-    ["Availability of data and materials", "MIMIC-IV (version 3.1) and eICU-CRD (version 2.0) are available from PhysioNet (https://physionet.org) to credentialed users who complete the required training and sign the data use agreement. The authors do not share patient-level data. Aggregate results are provided in Additional file 1. The complete analysis code, from cohort construction to the manuscript numbers, is provided in Additional file 1 and at https://github.com/awbene/emos-kidney-forecasting (Zenodo DOI [to be added]). t0-alpha, Chronos-2 and TabPFN were used as publicly released."],
+    ["Availability of data and materials", "MIMIC-IV (version 3.1) and eICU-CRD (version 2.0) are available from PhysioNet (https://physionet.org) to credentialed users who complete the required training and sign the data use agreement. The authors do not share patient-level data. Aggregate results are provided in Additional file 1. The complete analysis code, from cohort construction to the manuscript numbers, is provided in Additional file 1 and at https://github.com/awbene/emos-kidney-forecasting (archived on Zenodo, doi:10.5281/zenodo.25836189). t0-alpha, Chronos-2 and TabPFN were used as publicly released."],
     ["Competing interests", "The authors declare that they have no competing interests [to be confirmed by all authors]."],
     ["Funding", "Not applicable. This work received no funding."],
     ["Authors' contributions", "[Draft, to be confirmed] BM: conceptualisation, data curation, formal analysis, software, methodology, writing – original draft. NZ: methodology, validation, writing – original draft. OR and DP: supervision, writing – review and editing. SE: conceptualisation, supervision, writing – original draft. All authors read and approved the final manuscript."],
@@ -329,13 +329,14 @@ if (NPJ) {
 } else {
 children.push(H1("Declarations"));
 children.push(P("Ethics approval and consent: Secondary analysis of de-identified public databases (MIMIC-IV, eICU-CRD) under PhysioNet credentialed access; no additional ethics approval or consent was required."));
-children.push(P("Data availability: MIMIC-IV and eICU-CRD are available from PhysioNet to credentialed users. No patient-level data are shared by the authors. Code: see supplement and https://github.com/awbene/emos-kidney-forecasting (Zenodo DOI [to be added])."));
+children.push(P("Data availability: MIMIC-IV and eICU-CRD are available from PhysioNet to credentialed users. No patient-level data are shared by the authors. Code: see supplement and https://github.com/awbene/emos-kidney-forecasting (archived on Zenodo, doi:10.5281/zenodo.25836189)."));
 children.push(P("Funding: This work received no funding. Competing interests: None [to be confirmed by all authors]. Acknowledgments: None. Author contributions (CRediT, draft to be confirmed): Conceptualization, B.M., S.E.; Data curation, Formal analysis and Software, B.M.; Methodology, B.M., N.Z.; Validation, N.Z.; Supervision, O.R., D.P., S.E.; Writing – original draft, B.M., N.Z., S.E.; Writing – review & editing, all authors. Use of AI tools: analysis code and the first draft were prepared with assistance from an AI coding assistant (Claude, Anthropic) and were checked by the authors."));
 }
 
 // References
 children.push(H1("References"));
-order.forEach((k) => children.push(new Paragraph({ numbering: { reference: "refs", level: 0 }, children: runs(REFS[k], { size: 20 }),
+const refText = (k) => (BMC ? REFS[k].replace(/\s*PMID: \d+\.?/g, "") : REFS[k]);   // BMC style has no PMIDs
+order.forEach((k) => children.push(new Paragraph({ numbering: { reference: "refs", level: 0 }, children: runs(refText(k), { size: 20 }),
   spacing: { after: 80 } })));
 
 if (NPJ) {
