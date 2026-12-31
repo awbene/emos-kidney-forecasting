@@ -1,0 +1,40 @@
+{
+  "upload_type": "software",
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "acute kidney injury",
+    "intensive care",
+    "MIMIC-IV",
+    "eICU",
+    "foundation models",
+    "urine output",
+    "forecast post-processing",
+    "EMOS",
+    "calibration"
+  ],
+  "title": "Weather-style post-processing of kidney function forecasts after acute kidney injury: analysis code",
+  "description": "Analysis code for the manuscript \"Weather-style post-processing of zero-shot forecasts of kidney function after acute kidney injury: a retrospective multicentre cohort study\". Ensemble model output statistics (EMOS) applied to zero-shot t0-alpha forecasts of hourly urine output and creatinine (MIMIC-IV, eICU-CRD). No patient data are included; MIMIC-IV and eICU-CRD are available from PhysioNet under their data use agreements.",
+  "creators": [
+    {
+      "name": "Marahrens, Benedikt",
+      "affiliation": "University Clinics Brandenburg, Internal Medicine 1, Brandenburg, Germany"
+    },
+    {
+      "name": "Zeiß, Noa",
+      "affiliation": "University Clinics Brandenburg, Internal Medicine 1, Brandenburg, Germany"
+    },
+    {
+      "name": "Ritter, Oliver",
+      "affiliation": "University Clinics Brandenburg, Internal Medicine 1, Brandenburg, Germany"
+    },
+    {
+      "name": "Patschan, Daniel",
+      "affiliation": "University Clinics Brandenburg, Internal Medicine 1, Brandenburg, Germany"
+    },
+    {
+      "name": "Erfurt, Stefan",
+      "affiliation": "University Clinics Brandenburg, Internal Medicine 1, Brandenburg, Germany"
+    }
+  ]
+}
