@@ -213,9 +213,9 @@ const TITLE = (NPJ || BMC) ? "Weather-style post-processing of zero-shot forecas
 const children = [];
 children.push(new Paragraph({ children: [new TextRun({ text: TITLE, bold: true, size: 32, font: FONT })],
   alignment: AlignmentType.CENTER, spacing: { after: 240 } }));
-children.push(P("Benedikt Marahrens^1,2^, Noa Zeiß^1,2^, Oliver Ritter^1,2^, Daniel Patschan^1,2^, Stefan Erfurt^1,2^", { align: AlignmentType.CENTER }));
-children.push(P("^1^ University Hospital Brandenburg an der Havel, Internal Medicine 1, Brandenburg an der Havel, Germany; ^2^ Brandenburg Medical School Theodor Fontane, Neuruppin, Germany", { align: AlignmentType.CENTER, run: { size: 20 } }));
-children.push(P("Corresponding author: Benedikt Marahrens, University Hospital Brandenburg an der Havel, Internal Medicine 1, Hochstr. 29, 14770 Brandenburg an der Havel, Germany. Telephone +49 3381 41 1521; e-mail b.marahrens@uk-brandenburg.de", { align: AlignmentType.CENTER, run: { size: 20 } }));
+children.push(P("Benedikt Marahrens^1^, Noa Zeiß^1^, Oliver Ritter^1^, Daniel Patschan^1^, Stefan Erfurt^1^", { align: AlignmentType.CENTER }));
+children.push(P("^1^ University Clinics Brandenburg, Internal Medicine 1, Brandenburg, Germany", { align: AlignmentType.CENTER, run: { size: 20 } }));
+children.push(P("Corresponding author: Dr. med. Benedikt Marahrens, M. Sc., University Clinics Brandenburg, Internal Medicine 1, Hochstr. 29, 14770 Brandenburg, Germany. Telephone +49 3381 41 1521; e-mail b.marahrens@uk-brandenburg.de", { align: AlignmentType.CENTER, run: { size: 20 } }));
 if (!NPJ && !BMC) children.push(P("Running title: Post-processing of kidney function forecasts", { align: AlignmentType.CENTER, run: { size: 20 } }));
 
 // Abstract
