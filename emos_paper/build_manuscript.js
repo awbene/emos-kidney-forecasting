@@ -261,7 +261,7 @@ const PK = N.pairs_kept, lost = (o) => o.cr[0] - o.cr[1] + o.uo[0] - o.uo[1], to
 children.push(P(`No study protocol was written and the study was not registered; all analyses are exploratory. Part 1 was first run as a pilot that already evaluated the temporal test set; Part 2, the decision curves, subgroup analyses, ablations, sensitivity analyses and the equivalence margin were added after earlier results were known, the last ones after an internal pre-submission review. Forecasts were verified only against observed values. Verification pairs without a persistence value were excluded (${n0(lost(PK.mimic))} of ${n0(tot(PK.mimic))} in MIMIC-IV and ${n0(lost(PK.eicu))} of ${n0(tot(PK.eicu))} in eICU). Missing predictors were handled natively by TabPFN and the foundation models and by median imputation in regression models; patients without an assessable day-7 endpoint were excluded from Part 2. No formal sample size calculation was performed; the EMOS models have at most eight parameters and were fitted on 272,742 urine-output and 19,116 creatinine pairs, and the Part 2 development set had ${n0(4213)} patients. Patients and the public were not involved in the design or conduct of the study.`));
   if (NPJ || BMC) {
     children.push(H2("Use of artificial intelligence tools"));
-    children.push(P("An AI coding assistant (Claude, Anthropic) was used to write and run analysis code and to draft the manuscript text under the authors' direction. The authors checked all code, results and references and take full responsibility for the content. [Wording to be confirmed by the authors.]"));
+    children.push(P("During the preparation of this work the authors used Claude (Anthropic), through the Claude Code agent, to write and run analysis code under the authors' instructions, to search and format references, to draft and edit the manuscript text, and to generate an automated critical review of an earlier draft. All data remained on local computers; only aggregate results were processed by the tool. After using this tool, the authors checked the code, the results and every reference, reviewed and edited the content as needed, and take full responsibility for the content of the published article."));
   }
 }
 if (!NPJ) methods();
@@ -320,7 +320,7 @@ if (NPJ) {
     ["Ethics approval and consent to participate", "This study is a secondary analysis of the de-identified MIMIC-IV and eICU-CRD databases, accessed under PhysioNet credentialed access and data use agreements. The collection of MIMIC-IV was approved by the institutional review boards of the Beth Israel Deaconess Medical Center and the Massachusetts Institute of Technology, and that of eICU-CRD was exempt from institutional review board approval under the safe harbour de-identification of the Health Insurance Portability and Accountability Act; the requirement for informed consent was waived. No additional ethics approval or consent was required for this analysis."],
     ["Consent for publication", "Not applicable."],
     ["Availability of data and materials", "MIMIC-IV (version 3.1) and eICU-CRD (version 2.0) are available from PhysioNet (https://physionet.org) to credentialed users who complete the required training and sign the data use agreement. The authors do not share patient-level data. Aggregate results are provided in Additional file 1. The complete analysis code, from cohort construction to the manuscript numbers, is provided in Additional file 1 and at https://github.com/awbene/emos-kidney-forecasting (archived on Zenodo, doi:10.5281/zenodo.25836189). t0-alpha, Chronos-2 and TabPFN were used as publicly released."],
-    ["Competing interests", "The authors declare that they have no competing interests [to be confirmed by all authors]."],
+    ["Competing interests", "The authors declare that they have no competing interests."],
     ["Funding", "Not applicable. This work received no funding."],
     ["Authors' contributions", "[Draft, to be confirmed] BM: conceptualisation, data curation, formal analysis, software, methodology, writing – original draft. NZ: methodology, validation, writing – original draft. OR and DP: supervision, writing – review and editing. SE: conceptualisation, supervision, writing – original draft. All authors read and approved the final manuscript."],
     ["Acknowledgements", "Not applicable."],
@@ -330,7 +330,7 @@ if (NPJ) {
 children.push(H1("Declarations"));
 children.push(P("Ethics approval and consent: Secondary analysis of de-identified public databases (MIMIC-IV, eICU-CRD) under PhysioNet credentialed access; no additional ethics approval or consent was required."));
 children.push(P("Data availability: MIMIC-IV and eICU-CRD are available from PhysioNet to credentialed users. No patient-level data are shared by the authors. Code: see supplement and https://github.com/awbene/emos-kidney-forecasting (archived on Zenodo, doi:10.5281/zenodo.25836189)."));
-children.push(P("Funding: This work received no funding. Competing interests: None [to be confirmed by all authors]. Acknowledgments: None. Author contributions (CRediT, draft to be confirmed): Conceptualization, B.M., S.E.; Data curation, Formal analysis and Software, B.M.; Methodology, B.M., N.Z.; Validation, N.Z.; Supervision, O.R., D.P., S.E.; Writing – original draft, B.M., N.Z., S.E.; Writing – review & editing, all authors. Use of AI tools: analysis code and the first draft were prepared with assistance from an AI coding assistant (Claude, Anthropic) and were checked by the authors."));
+children.push(P("Funding: This work received no funding. Competing interests: None. Acknowledgments: None. Author contributions (CRediT, draft to be confirmed): Conceptualization, B.M., S.E.; Data curation, Formal analysis and Software, B.M.; Methodology, B.M., N.Z.; Validation, N.Z.; Supervision, O.R., D.P., S.E.; Writing – original draft, B.M., N.Z., S.E.; Writing – review & editing, all authors. Use of AI tools: analysis code and the first draft were prepared with assistance from an AI coding assistant (Claude, Anthropic) and were checked by the authors."));
 }
 
 // References
@@ -345,7 +345,7 @@ if (NPJ) {
   children.push(H1("Author contributions"));
   children.push(P("[Draft, to be confirmed] B.M.: conceptualisation, data curation, formal analysis, software, methodology, writing – original draft. N.Z.: methodology, validation, writing – original draft. O.R. and D.P.: supervision, writing – review and editing. S.E.: conceptualisation, supervision, writing – original draft. All authors reviewed and approved the manuscript."));
   children.push(H1("Competing interests"));
-  children.push(P("The authors declare no competing interests [to be confirmed by all authors]."));
+  children.push(P("The authors declare no competing interests."));
 }
 // Tables
 children.push(new Paragraph({ children: [new PageBreak()] }));

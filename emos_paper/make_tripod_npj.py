@@ -136,7 +136,7 @@ S = {
     "17": f"{P('the original projects were approved by the institutional review boards')} (Methods: approval of the "
           "original projects, waiver of informed consent, credentialed access)",
     "18a": f"{P('This work received no funding')} (Acknowledgements: none; no funding)",
-    "18b": f"{P('competing interests [to be confirmed by all authors]')} (Competing interests) [to be confirmed by the authors]",
+    "18b": f"{P('they have no competing interests')} (Competing interests: none)",
     "18c": f"{P('No study protocol was written and the study was not registered')} (no protocol)",
     "18d": f"{P('the study was not registered')} (not registered)",
     "18e": f"{P('to credentialed users who complete the required training')} (Data availability)",
@@ -148,7 +148,7 @@ S = {
            "development, MIMIC-IV test and eICU; key dates in the Methods)",
     "20c": f"{P('Characteristics of the study cohorts at the 48-hour landmark')} (Table 1: development and both "
            "evaluation cohorts side by side); Supplementary Figure S1",
-    "21": f"{P('the endpoint was assessable in')} (Results); Tables 2–5 and their footnotes (numbers of patients, "
+    "21": f"{P('of eICU patients had recovered')} (Results); Tables 2–5 and their footnotes (numbers of patients, "
           "observations and recovered patients per analysis)",
     "22": "Supplementary Table S2 (fitted EMOS coefficients); Supplementary Code S3–S5 (complete code to refit all "
           "models). TabPFN and t0-alpha are publicly released models used without modification.",
