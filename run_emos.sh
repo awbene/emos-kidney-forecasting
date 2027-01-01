@@ -40,13 +40,14 @@ $PY 16_part1_revision.py > logs/part1_revision.log 2>&1
 $PY 17_part2_revision.py > logs/part2_revision.log 2>&1
 ${PY_CHRONOS:-$PY} 18_fm_sensitivity.py > logs/fm_sensitivity.log 2>&1   # needs chronos-forecasting 3.0.0
 $PY 19_flow_figure.py > logs/flow_figure.log 2>&1
+$PY 20_timing_sensitivity.py > logs/timing_sensitivity.log 2>&1
 
 # 6. manuscript numbers and Word documents (standard and npj Digital Medicine versions) + TRIPOD+AI checklist
 cd emos_paper
 (cd refs && $PY fetch_refs.py > /dev/null)                   # PubMed records (public metadata)
 $PY collect_numbers.py
 npm install --silent
-for V in "" npj bmc; do
+for V in "" npj bmc medrxiv; do
   VARIANT=$V node build_manuscript.js
   VARIANT=$V node build_supplement.js
 done

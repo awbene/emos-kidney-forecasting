@@ -41,7 +41,8 @@ print and save aggregate results only; patient-level intermediate files are writ
 | `17_part2_revision.py` | Part 2 sensitivity analyses: landmark status, timing of the last creatinine (incl. inverse-probability weighting), baseline source, net benefit vs the persistence route |
 | `18_fm_sensitivity.py` | foundation-model checks: t0-alpha with carried-forward creatinine and Chronos-2, raw and after EMOS (needs `chronos-forecasting`) |
 | `19_flow_figure.py` | participant flow diagram (aggregate counts) |
-| `emos_paper/` | `collect_numbers.py` (all manuscript numbers from the results), Word builders (`VARIANT=bmc` for BMC Medical Research Methodology, `VARIANT=npj` for npj Digital Medicine), TRIPOD+AI checklist |
+| `20_timing_sensitivity.py` | Part 2: timing of the last creatinine (weights re-estimated in each bootstrap sample), calibration, net benefit, events not recorded in eICU |
+| `emos_paper/` | `collect_numbers.py` (all manuscript numbers from the results), Word builders (`VARIANT=medrxiv` for the preprint, `VARIANT=bmc` for BMC Medical Research Methodology, `VARIANT=npj` for npj Digital Medicine), TRIPOD+AI checklist |
 
 Scripts 00–02 are shared with the companion analysis of kidney recovery (same cohorts and forecasts).
 

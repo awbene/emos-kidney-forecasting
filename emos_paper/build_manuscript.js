@@ -87,7 +87,8 @@ const T1 = (row, col) => get(N.table1, { Characteristic: row })[col].replace(/\(
 // ------------------------------------------------------------------ docx helpers ----------------------------------
 const FONT = "Arial";
 const NPJ = process.env.VARIANT === "npj";
-const BMC = process.env.VARIANT === "bmc";   // BMC Medical Research Methodology: structured abstract, Background, Conclusions, Declarations, [n] citations   // npj Digital Medicine format: unstructured abstract, Methods after Discussion
+const MEDRXIV = process.env.VARIANT === "medrxiv";   // preprint: BMC text and title, figures embedded, no line numbers
+const BMC = process.env.VARIANT === "bmc" || MEDRXIV;   // BMC Medical Research Methodology: structured abstract, Background, Conclusions, Declarations, [n] citations   // npj Digital Medicine format: unstructured abstract, Methods after Discussion
 // text with inline markers: [[c:key1,key2]] superscript citation, ^x^ superscript, _x_ italic, **x** bold
 function bmcText(t) {
   return t.replace(/Supplementary (Figures?|Tables?) S/g, "Additional file 1: $1 S")
@@ -118,7 +119,7 @@ const WORDS = { main: 0 };
 let counting = false;
 function P(text, opts = {}) {
   if (counting) WORDS.main += text.replace(/\[\[c:[^\]]+\]\]/g, "").split(/\s+/).filter(Boolean).length;
-  return new Paragraph({ children: runs(text, opts.run || {}), spacing: { after: 160, line: BMC ? 480 : 360 },
+  return new Paragraph({ children: runs(text, opts.run || {}), spacing: { after: 160, line: BMC && !MEDRXIV ? 480 : 360 },
     alignment: opts.align || (BMC ? AlignmentType.LEFT : AlignmentType.JUSTIFIED), ...(opts.para || {}) });
 }
 const H1 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: t, font: FONT })],
@@ -241,7 +242,7 @@ children.push(P(`Time-series foundation models now provide zero-shot probabilist
 function methods() {
 children.push(H1("Methods"));
 children.push(H2("Data sources and study population"));
-children.push(P(`We used MIMIC-IV version 3.1 (one academic centre, Boston, USA, 2008–2022) and the eICU Collaborative Research Database (208 US hospitals, 2014–2015), both harmonised with reprodICU.[[c:mimic,eicu,reprodicu]] Both databases are de-identified; the original projects were approved by the institutional review boards of the Beth Israel Deaconess Medical Center and the Massachusetts Institute of Technology with a waiver of informed consent. Reporting follows TRIPOD+AI.[[c:tripod]] The cohorts and stored foundation-model forecasts are shared with a companion study of kidney recovery that compares direct classifiers (Erfurt S, et al., submitted); the present study adds the forecasting analyses.`));
+children.push(P(`We used MIMIC-IV version 3.1 (one academic centre, Boston, USA, 2008–2022) and the eICU Collaborative Research Database (208 US hospitals, 2014–2015), both harmonised with reprodICU.[[c:mimic,eicu,reprodicu]] Both databases are de-identified; the original projects were approved by the institutional review boards of the Beth Israel Deaconess Medical Center and the Massachusetts Institute of Technology with a waiver of informed consent (MIMIC-IV) or exempt from board approval under the safe harbour de-identification provision (eICU). Reporting follows TRIPOD+AI.[[c:tripod]] The cohorts and stored foundation-model forecasts are shared with a companion study of kidney recovery that compares direct classifiers (Erfurt S, et al., submitted); the present study adds the forecasting analyses.`));
 children.push(P(`Adults with AKI in the intensive care unit (ICU) were included at their first ICU stay with AKI, defined by the KDIGO creatinine and urine-output criteria; AKI onset (time zero) was the first criterion met in the ICU.[[c:kdigo]] We excluded patients with kidney failure, chronic dialysis, kidney transplantation, nephrostomy or bladder irrigation, or missing or implausible body weight (<30 or >300 kg). Baseline creatinine was the lowest value 7–365 days before hospital admission (MIMIC-IV only) and otherwise the lowest value from admission to AKI onset, or the first available value; baseline estimated glomerular filtration rate (eGFR) used the 2021 CKD-EPI equation.[[c:ckdepi]] Forecasts were issued 48 hours after AKI onset, when AKI is considered persistent.[[c:adqi]] Patients were eligible if they were alive, in the ICU, without KRT and still met an AKI criterion at this landmark, and had at least 80% hourly urine-output coverage since onset. MIMIC-IV patients admitted before 2017 formed the development set and later patients the temporal test set; eICU served as external validation.`));
 children.push(H2("Forecast targets"));
 children.push(P(`Part 1 targeted every observed hourly urine output (ml/kg/h) and serum or plasma creatinine value (mg/dl) during the 120 hours after the landmark, until ICU discharge or death. Charted urine volumes were spread evenly over the interval since the previous record (at most 6 hours), so hourly values are partly interpolated. Part 2 targeted recovery at day 7: alive at day 7, no KRT after the landmark, and the last available creatinine after the landmark and up to day 7 (hereafter day-7 creatinine) below 1.5 times baseline (ICU and ward values in MIMIC-IV; ICU values only in eICU, where the last value can precede day 7 by days). Death and KRT counted as non-recovery. Deaths after hospital discharge and KRT after ICU discharge were recorded in MIMIC-IV only. Thresholds of 1.25, 2.0 and 3.0 times baseline tested flexibility.`));
@@ -428,7 +429,7 @@ children.push(tnote("Models fitted as in the main analysis and evaluated in the 
 
 // Figures
 children.push(new Paragraph({ children: [new PageBreak()] }));
-children.push(H1(BMC ? "Figure titles and legends" : "Figures"));
+children.push(H1(BMC && !MEDRXIV ? "Figure titles and legends" : "Figures"));
 const STAR = "\u2217";
 const FIGS = [
   ["emos_figure1_design.png", "**Figure 1.** Study design. Forecasts were issued 48 hours after AKI onset (time zero). Part 1 post-processed zero-shot t0-alpha forecasts of hourly urine output and creatinine with EMOS, compared them with persistence and a simple regression, and tested transfer to eICU and refitting at small sites. Part 2 combined four forecasters of day-7 creatinine and derived the probability of recovery at several thresholds, compared with direct classifiers. Patient numbers refer to the at-risk cohorts."],
@@ -438,7 +439,7 @@ const FIGS = [
   ["cr7_forecast_all_eicu.png", `**Figure 5.** Part 2, eICU external validation. Panels as in Figure 4; all models were fitted on MIMIC-IV (CRPS n=${n0(cE.mu.n)}; calibration n=${n0(b15E.fc.n)}).`],
   ["emos_figure6_dca.png", `**Figure 6.** Decision curves for flagging patients at risk of non-recovery by day 7 (death, KRT or creatinine ≥1.5× baseline). (A, B) Net benefit across threshold probabilities for the forecast route (multi-model EMOS), the forecast route with the persistence forecaster only, the direct TabPFN and logistic regression classifiers, and the strategies of flagging all or no patients; MIMIC-IV temporal test (n=${n0(b15M.fc.n)}) and eICU external validation (n=${n0(b15E.fc.n)}). (C, D) Relative economic value of the cost–loss model, the net benefit relative to the better default strategy (0) and a perfect forecast (1); the x-axis is read as the cost–loss ratio.`],
 ];
-if (BMC) {
+if (BMC && !MEDRXIV) {
   const FD = path.join(HERE, "bmc_figures");
   fs.mkdirSync(FD, { recursive: true });
   FIGS.forEach(([file, cap], i) => {
@@ -462,14 +463,14 @@ const doc = new Document({
     style: { paragraph: { indent: { left: 540, hanging: 540 } } } }] }] },
   sections: [{
     properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } },
-      ...(BMC ? { lineNumbers: { countBy: 1, restart: LineNumberRestartFormat.CONTINUOUS } } : {}) },
+      ...(BMC && !MEDRXIV ? { lineNumbers: { countBy: 1, restart: LineNumberRestartFormat.CONTINUOUS } } : {}) },
     footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER,
       children: [new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 20 })] })] }) },
     children,
   }],
 });
 Packer.toBuffer(doc).then((buf) => {
-  const OUT = NPJ ? "emos_kidney_forecasting_npj.docx" : BMC ? "emos_kidney_forecasting_bmc.docx" : "emos_kidney_forecasting.docx";
+  const OUT = MEDRXIV ? "emos_kidney_forecasting_medrxiv.docx" : NPJ ? "emos_kidney_forecasting_npj.docx" : BMC ? "emos_kidney_forecasting_bmc.docx" : "emos_kidney_forecasting.docx";
   fs.writeFileSync(path.join(HERE, OUT), buf);
   console.log(`written ${OUT}; ${NPJ ? "main text excl. Methods" : "main text"} ~${WORDS.main} words; ${order.length} references`);
 });

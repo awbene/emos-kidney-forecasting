@@ -86,6 +86,21 @@ out["rev1_extra"] = json.load(open(R / "rev1_extra.json"))
 out["rev1_fm"] = recs(pd.read_csv(R / "rev1_fm_sensitivity.csv"))
 out["rev2"] = json.load(open(R / "rev2_part2.json"))
 out["rev2_auc"] = recs(pd.read_csv(R / "rev2_part2_auroc.csv"))
+# timing of the last creatinine and event capture (20); its IPW intervals include the uncertainty of the weights and
+# replace the fixed-weight intervals of step 17 in Table 5
+t3 = pd.read_csv(R / "rev3_timing.csv")
+out["rev3"] = recs(t3)
+out["rev3_capture"] = json.load(open(R / "rev3_capture.json"))
+for r_ in out["rev2_auc"]:
+    c_, a_ = r_["analysis"].split("|")
+    q_ = t3[(t3.cohort == c_) & (t3.analysis == "d67_ipw") & (t3.model == r_["model"])]
+    if a_ == "value on days 6-7, IPW" and len(q_):
+        q_ = q_.iloc[0]
+        assert abs(q_.AUROC - r_["AUROC"]) < 1e-6
+        for e_ in ("lo", "hi"):
+            r_[e_] = float(q_[f"AUROC_{e_}"])
+            r_[f"d_vs_direct_TabPFN_M6_{e_}"] = float(q_[f"d_AUROC_vs_TP_{e_}"])
+            r_[f"d_vs_forecast_EMOS_PERS_{e_}"] = float(q_[f"d_AUROC_vs_PE_{e_}"])
 hh = h.assign(dc=h.citl_forecast, dd=h.citl_direct)
 out["p2_hosp"].update(citl_fc_med=float(hh.dc.median()), citl_fc_iqr=[float(hh.dc.quantile(.25)), float(hh.dc.quantile(.75))],
                       citl_dir_med=float(hh.dd.median()), citl_dir_iqr=[float(hh.dd.quantile(.25)), float(hh.dd.quantile(.75))])

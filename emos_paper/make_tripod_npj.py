@@ -85,7 +85,7 @@ S = {
           "[MIMIC-IV]; eICU-CRD from US hospitals, 123 of which contributed patients; intensive care units)",
     "6b": f"{P('were included at their first ICU stay with AKI', 'Patients were eligible if they were alive')} "
           "(Methods: inclusion and exclusion criteria, landmark eligibility)",
-    "6c": f"{P('with diuretic dose, vasopressor and inotrope infusion', 'Death and KRT counted as non-recovery')} "
+    "6c": f"{P('with diuretic dose, vasopressor and inotrope', 'Death and KRT counted as non-recovery')} "
           "(treatments before the landmark used as covariates or predictors; KRT after the landmark part of the "
           "outcome; treatments after the landmark not modelled)",
     "7": f"{P('both harmonised with reprodICU', 'Forecasts were verified only against observed values')} "
@@ -152,7 +152,7 @@ S = {
           "observations and recovered patients per analysis)",
     "22": "Supplementary Table S2 (fitted EMOS coefficients); public code, scripts S3–S5 (complete code to refit all "
           "models). TabPFN and t0-alpha are publicly released models used without modification.",
-    "23a": f"Tables 2–5; Figures 2–6; Supplementary Tables S1, S3–S5, S8–S10 (all with 95% CIs); subgroups by sex, age group and "
+    "23a": f"Tables 2–5; Figures 2–6; Supplementary Tables S1, S3–S5, S8–S11 (all with 95% CIs); subgroups by sex, age group and "
            f"ethnicity: {P('In every subgroup of sex, age group and ethnicity')} (Results), Supplementary "
            f"Figure S3 and Supplementary Tables S6–S7 (AUROC with 95% CI, calibration, coverage).",
     "23b": f"{P('Applied unchanged to 5,030 eICU patients in 123 hospitals', 'hospitals with at least 30 patients')} (per-hospital "

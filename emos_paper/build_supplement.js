@@ -83,13 +83,14 @@ for (const [h, t] of [
   ["Small-site experiment and KRT censoring", "Samples of 100 local patients were drawn only where at least 50 patients remained for testing. The three options were the transferred model, the transferred model with locally refitted location and spread intercepts, and EMOS fitted on the local sample only. For KRT censoring, verification values at or after the first KRT start after the landmark (reprodICU procedure and extracorporeal tables) were removed and all models refitted."],
   ["Part 2 predictors and models", "The linear regression forecaster used the predictors of the companion study's logistic model with urine features: KDIGO stage, creatinine at the landmark and its slope, baseline eGFR, age, urine output and oliguric hours 24–48 hours after onset, and the urine-output slope. The full tabular feature set (49 features) comprised urine-output blocks and oliguria counts, diuretic dose and response, fluid balance, vasopressor and inotrope hours, mean arterial pressure and laboratory values at the landmark. The multi-model EMOS log-spread was a linear function of the TabPFN and t0-alpha interval widths and the standard deviation of the four forecast medians. Penalised logistic regression used an L2 penalty with the penalty strength chosen by cross-validation."],
   ["Evaluation details", "Bootstrap CIs used 1,000 samples for forecast scores and 2,000 for AUROC and net benefit; paired differences used the same samples. Inverse-probability weights for having a last creatinine on days 6–7 came from a logistic model on the reference and urine predictors and were re-estimated in each bootstrap sample. Net-benefit differences were estimated at threshold probabilities of 0.2, 0.3, 0.4 and 0.5. Verification data comprised a median of 61 (IQR 23–116) observed urine hours and 5 (2–8) creatinine values per MIMIC-IV patient; all creatinine values used for verification were serum, plasma or blood specimens."],
-  ["Software", "Python 3.11 with numpy 2.4, pandas 2.3, scipy 1.17, statsmodels 0.15, scikit-learn 1.7, tabpfn 6.2 (TabPFN 2.5 weights), tfc-t0 0.6.1 and chronos-forecasting 3.0.0; Word documents were generated with Node.js (docx 9.5). The complete code is provided below (Code S1–S7)."],
+  ["Software", "Python 3.11 with numpy 2.4, pandas 2.3, scipy 1.17, statsmodels 0.15, scikit-learn 1.7, tabpfn 6.2 (TabPFN 2.5 weights), tfc-t0 0.6.1 and chronos-forecasting 3.0.0; Word documents were generated with Node.js (docx 9.5). The complete code is in the public repository (see Code availability)."],
 ]) { ch.push(H2(h)); ch.push(P(t)); }
 
 // ---- Figure S1 ----
 ch.push(new Paragraph({ children: [new PageBreak()] }));
 ch.push(H1("Supplementary Figure S1"));
-ch.push(image("emos_histograms.png", 6.3));
+ch.push(image("emos_histograms_1.png", 6.3));
+ch.push(image("emos_histograms_2.png", 6.3));
 ch.push(P("Supplementary Figure S1. Histograms of the continuous variables in Table 1 for the MIMIC-IV development, MIMIC-IV test and eICU cohorts (n in panel titles; top 0.5% truncated for display). Distributions were assessed visually; no normality tests were used. Age (left-skewed), body weight, creatinine values and urine output (right-skewed) were summarised as median (IQR), baseline eGFR (broad, approximately symmetric) as mean (SD); vasopressor hours (point masses at 0 and 48 hours) were summarised as any use, n (%).", { size: 20 }));
 
 // ---- Table S1 ----
@@ -247,7 +248,7 @@ ch.push(note(`Models fitted as in the main analysis. Days 6–7: patients who di
 
 const CODE = [
   ["Code S1. Study population (Results: Study population; Table 1; Supplementary Figure S1)",
-    "00_build_reprodicu.py builds the harmonised reprodICU tables; 01_build_cohort.py defines AKI onset, baseline creatinine, the 48-hour landmark cohort, the hourly context series and the cr7 endpoint (run once with DATA_TAG=_all for MIMIC-IV and with REPRODICU_DATASETS=eICU, DATA_TAG=_all_eicu, PREADM_BASELINE=0, SPLIT_YEAR=9999 for eICU); 12_emos_descriptives.py produces Table 1 and the histograms. Outputs: data/cohort_*.parquet, data/series_*.npz (local only), results/flow_*.json, results/emos_table1.csv, figures/emos_histograms.png.",
+    "00_build_reprodicu.py builds the harmonised reprodICU tables; 01_build_cohort.py defines AKI onset, baseline creatinine, the 48-hour landmark cohort, the hourly context series and the cr7 endpoint (run once with DATA_TAG=_all for MIMIC-IV and with REPRODICU_DATASETS=eICU, DATA_TAG=_all_eicu, PREADM_BASELINE=0, SPLIT_YEAR=9999 for eICU); 12_emos_descriptives.py produces Table 1 and the histograms. Outputs: data/cohort_*.parquet, data/series_*.npz (local only), results/flow_*.json, results/emos_table1.csv, figures/emos_histograms_1.png and _2.png.",
     ["00_build_reprodicu.py", "01_build_cohort.py", "12_emos_descriptives.py"]],
   ["Code S2. Raw forecasts (Methods: Raw forecasts)",
     "02_t0_forecast.py runs t0-alpha zero-shot on every patient (GPU) and stores seven quantiles for 120 forecast hours. Output: data/t0_quantiles_*.npy, data/t0_features_*.parquet (local only).",

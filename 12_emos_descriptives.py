@@ -37,18 +37,22 @@ CONT = [("age", "Age, years", "median"),
         ("vasopressor_hours", "Vasopressor infusion before the landmark, h", "categorical")]   # 0 or ~48 h: n (%)
 
 # ---- 1. histograms ------------------------------------------------------------------------------------------------
-fig, axes = plt.subplots(len(CONT), 3, figsize=(13, 2.6 * len(CONT)))
-for r, (col, lab, _) in enumerate(CONT):
-    for k, (name, d) in enumerate(COH.items()):
-        v = d[col].dropna()
-        hi = v.quantile(0.995)
-        axes[r, k].hist(v.clip(upper=hi), bins=40, color="steelblue", edgecolor="black", linewidth=0.3)
-        axes[r, k].set_title(f"{name} (n={len(v):,})", fontsize=10)
-        axes[r, k].set_xlabel(lab + (" (top 0.5% truncated)" if v.max() > hi else ""), fontsize=9)
-        axes[r, k].set_ylabel("Patients", fontsize=9)
-        axes[r, k].spines[["top", "right"]].set_visible(False)
-plt.tight_layout()
-plt.savefig(HERE / "figures" / "emos_histograms.png", dpi=300, bbox_inches="tight")
+# two files of four variables each, so that each part fits on one page of the supplement
+for part in (1, 2):
+    sub = CONT[4 * (part - 1):4 * part]
+    fig, axes = plt.subplots(len(sub), 3, figsize=(13, 2.6 * len(sub)))
+    for r, (col, lab, _) in enumerate(sub):
+        for k, (name, d) in enumerate(COH.items()):
+            v = d[col].dropna()
+            hi = v.quantile(0.995)
+            axes[r, k].hist(v.clip(upper=hi), bins=40, color="steelblue", edgecolor="black", linewidth=0.3)
+            axes[r, k].set_title(f"{name} (n={len(v):,})", fontsize=10)
+            axes[r, k].set_xlabel(lab + (" (top 0.5% truncated)" if v.max() > hi else ""), fontsize=9)
+            axes[r, k].set_ylabel("Patients", fontsize=9)
+            axes[r, k].spines[["top", "right"]].set_visible(False)
+    plt.tight_layout()
+    plt.savefig(HERE / "figures" / f"emos_histograms_{part}.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
 
 
 # ---- 2. Table 1 ---------------------------------------------------------------------------------------------------
