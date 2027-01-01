@@ -19,23 +19,41 @@ const pct = (x, d = 1) => (100 * x).toFixed(d) + "%";
 const n0 = (x) => Number(x).toLocaleString("en-US");
 const get = (arr, cond) => arr.find((o) => Object.entries(cond).every(([k, v]) => o[k] === v));
 
-const P = (t, o = {}) => new Paragraph({ children: [new TextRun({ text: t, font: FONT, size: 22, ...o })], spacing: { after: 120, line: 300 } });
-const H1 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: t, font: FONT })], spacing: { before: 360, after: 160 } });
-const H2 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun({ text: t, font: FONT })], spacing: { before: 240, after: 120 } });
+const P = (t, o = {}, align = AlignmentType.JUSTIFIED) => new Paragraph({ children: [new TextRun({ text: t, font: FONT, size: 22, ...o })], spacing: { after: 120, line: 300 }, alignment: align, keepNext: !!o.bold });
+const H1 = (t) => new Paragraph({ keepNext: true, heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: t, font: FONT })], spacing: { before: 360, after: 160 } });
+const H2 = (t) => new Paragraph({ keepNext: true, heading: HeadingLevel.HEADING_2, children: [new TextRun({ text: t, font: FONT })], spacing: { before: 240, after: 120 } });
 const border = { style: BorderStyle.SINGLE, size: 4, color: "CCCCCC" };
 const borders = { top: border, bottom: border, left: border, right: border };
+// table never wider than the text area (9360 DXA) and no column narrower than its longest word
+function fitWidths(header, rows, widths, fs) {
+  const total = Math.min(9360, widths.reduce((a, b) => a + b, 0));
+  const longest = (s, k) => Math.max(...String(s).replace(/\*\*/g, "").split(/[\s–-]+/).map((w) => w.length * fs * k));
+  const min = widths.map((_, i) => 130 + Math.max(longest(header[i], 6.1), ...rows.map((r) => longest(r[i] ?? "", 5.6))));
+  const fixed = new Set();
+  let out = widths;
+  for (let it = 0; it < widths.length; it++) {
+    const rest = total - [...fixed].reduce((a, i) => a + min[i], 0);
+    const free = widths.reduce((a, w, i) => a + (fixed.has(i) ? 0 : w), 0);
+    out = widths.map((w, i) => Math.floor(fixed.has(i) ? min[i] : w * rest / free));
+    const low = out.findIndex((w, i) => !fixed.has(i) && w < min[i]);
+    if (low < 0) break;
+    fixed.add(low);
+  }
+  return out;
+}
 function table(header, rows, widths, fs = 16) {
+  widths = fitWidths(header, rows, widths, fs);
   const total = widths.reduce((a, b) => a + b, 0);
   const cell = (txt, w, head, first) => new TableCell({
     width: { size: w, type: WidthType.DXA }, borders,
     shading: head ? { fill: "D5E8F0", type: ShadingType.CLEAR, color: "auto" } : undefined,
-    margins: { top: 40, bottom: 40, left: 80, right: 80 },
+    margins: { top: 40, bottom: 40, left: 35, right: 35 },
     children: [new Paragraph({ alignment: first ? AlignmentType.LEFT : AlignmentType.CENTER,
       children: [new TextRun({ text: String(txt), font: FONT, size: fs, bold: head })] })],
   });
   return new Table({ width: { size: total, type: WidthType.DXA }, columnWidths: widths,
     rows: [new TableRow({ tableHeader: true, children: header.map((h, i) => cell(h, widths[i], true, i === 0)) }),
-      ...rows.map((r) => new TableRow({ children: r.map((c, i) => cell(c, widths[i], false, i === 0)) }))] });
+      ...rows.map((r) => new TableRow({ cantSplit: true, children: r.map((c, i) => cell(c, widths[i], false, i === 0)) }))] });
 }
 const note = (t) => new Paragraph({ children: [new TextRun({ text: t, font: FONT, size: 16 })], spacing: { before: 60, after: 240 } });
 function image(file, widthIn = 6.5) {
@@ -272,10 +290,10 @@ const CODE = [
 // The code itself is in the public repository; the supplement lists which script produces which result.
 ch.push(new Paragraph({ children: [new PageBreak()] }));
 ch.push(H1("Code availability"));
-ch.push(P("The complete, commented analysis code is available at https://github.com/awbene/emos-kidney-forecasting (archived on Zenodo, doi:10.5281/zenodo.25836188). Python 3.11; key libraries: pandas, numpy, polars, scipy, statsmodels, scikit-learn, matplotlib, seaborn, tabpfn, torch, t0 (t0-alpha), joblib. Only aggregate results leave the analysis computer. The scripts, in the order of the Results:"));
+ch.push(P("The complete, commented analysis code is available at https://github.com/awbene/emos-kidney-forecasting (archived on Zenodo, doi:10.5281/zenodo.25836188). Python 3.11; key libraries: pandas, numpy, polars, scipy, statsmodels, scikit-learn, matplotlib, seaborn, tabpfn, torch, t0 (t0-alpha), joblib. Only aggregate results leave the analysis computer. The scripts, in the order of the Results:", {}, AlignmentType.LEFT));
 for (const [title, desc, files] of CODE) {
   ch.push(H2(title));
-  ch.push(P(`${desc} Files: ${files.join(", ")}.`));
+  ch.push(P(`${desc} Files: ${files.join(", ")}.`, {}, AlignmentType.LEFT));   // file names: no justified gaps
 }
 
 const doc = new Document({
