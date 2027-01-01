@@ -46,4 +46,4 @@ print and save aggregate results only; patient-level intermediate files are writ
 Scripts 00–02 are shared with the companion analysis of kidney recovery (same cohorts and forecasts).
 
 ## Licence and citation
-The code is released under the MIT License (see `LICENSE`). This licence covers the code in this repository only, not the data or the model weights: MIMIC-IV and eICU-CRD remain under their PhysioNet data use agreements, and TabPFN 2.5 weights under their own non-commercial licence. Archived on Zenodo: [doi:10.5281/zenodo.25836189](https://doi.org/10.5281/zenodo.25836189).
+The code is released under the MIT License (see `LICENSE`). This licence covers the code in this repository only, not the data or the model weights: MIMIC-IV and eICU-CRD remain under their PhysioNet data use agreements, and TabPFN 2.5 weights under their own non-commercial licence. Archived on Zenodo: [doi:10.5281/zenodo.25836188](https://doi.org/10.5281/zenodo.25836188).
